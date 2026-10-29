@@ -1,0 +1,74 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done (0.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/tim-galica/MQP/gazebo-ros/build/finley_sim
+-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/tim-galica/MQP/gazebo-ros/build/finley_sim
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/urdf/finley.urdf.xacro
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/launch/__pycache__/spawn_finley.launch.cpython-312.pyc
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/launch/spawn_finley.launch.py
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/config/ros_gz_bridge.yaml
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/worlds/finley_world.sdf
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/.gitkeep
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/abdominals.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/bicep_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/bicep_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/chest.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/foot_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/foot_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/forearm_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/forearm_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/gripper_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/gripper_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/hand_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/hand_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/head.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/hip_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/hip_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/hipconnector_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/hipconnector_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/neck.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/pelvis.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/shin_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/shin_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/shoulder_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/shoulder_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/thigh_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/thigh_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/waist.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/wrist_left.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/meshes/wrist_right.STL
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/ament_index/resource_index/package_run_dependencies/finley_sim
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/ament_index/resource_index/parent_prefix_path/finley_sim
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/environment/ament_prefix_path.sh
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/environment/ament_prefix_path.dsv
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/environment/path.sh
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/environment/path.dsv
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/local_setup.bash
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/local_setup.sh
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/local_setup.zsh
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/local_setup.dsv
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/package.dsv
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/ament_index/resource_index/packages/finley_sim
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/cmake/finley_simConfig.cmake
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/cmake/finley_simConfig-version.cmake
+-- Symlinking: /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/package.xml

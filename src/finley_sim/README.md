@@ -1,0 +1,1 @@
+Developing repo for integrating ROS2 into swapping efforts. This repo will contain nodes for processing camera data and calculating necessary inverse kinematics to execute and end effector swap. This repo will contain nodes for both simulation and eventaully real robot implementations.
