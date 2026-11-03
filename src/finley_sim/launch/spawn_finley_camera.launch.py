@@ -1,0 +1,66 @@
+'''This launch file points to urdf/Humanoid_URDF_9-10 camera/urdf/Humanoid_URDF_9-10 camera.urdf, 
+which is a modified version of the original Humanoid_URDF_9-10.urdf that includes a camera on the head. 
+This URDF represents all joints from the waist down as fixed joints to allow for easier testing of 
+arm-based IK movements.'''
+
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    pkg = get_package_share_directory('finley_sim')
+    ros_gz_sim = get_package_share_directory('ros_gz_sim')
+    world = os.path.join(pkg, 'worlds', 'finley_world.sdf')
+    gz_launch = os.path.join(ros_gz_sim, 'launch', 'gz_sim.launch.py')
+
+    with open(os.path.join(pkg, 'urdf/Humanoid_URDF_9-10 camera/urdf', 'Humanoid_URDF_9-10 camera.urdf')) as f:
+        urdf = f.read()
+
+    gz_gui = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(gz_launch),
+        launch_arguments={'gz_args': f'-r -v2 {world}'}.items(),
+        condition=IfCondition(LaunchConfiguration('gui')))
+    gz_headless = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(gz_launch),
+        launch_arguments={'gz_args': f'-r -s --headless-rendering -v2 {world}'}.items(),
+        condition=IfCondition(LaunchConfiguration('headless')))
+
+    robot_state_pub = Node(
+        package='robot_state_publisher', executable='robot_state_publisher',
+        parameters=[{'robot_description': urdf, 'use_sim_time': True}], output='screen')
+
+    # Keep the name "finley": the bridge config's joint_state topic uses it.
+    spawn = Node(
+        package='ros_gz_sim', executable='create',
+        arguments=['-name', 'finley', '-string', urdf, '-x', '0', '-y', '0',
+                   '-z', LaunchConfiguration('base_height')],
+        output='screen')
+
+    bridge = Node(
+        package='ros_gz_bridge', executable='parameter_bridge',
+        parameters=[{'config_file': os.path.join(pkg, 'config', 'ros_gz_bridge.yaml'),
+                     'use_sim_time': True}], output='screen')
+
+    # TF for the camera frames. Keep these in sync with the sensor <pose> in the URDF
+    # (CAMERA_LINK / CAMERA_POSE in patch_urdf.py). Args: x y z yaw pitch roll parent child
+    tf_camera = Node(
+        package='tf2_ros', executable='static_transform_publisher',
+        arguments=['0.05', '-0.045', '0', '0', '0', '1.5707963', 'head', 'camera_link'])
+    tf_optical = Node(
+        package='tf2_ros', executable='static_transform_publisher',
+        arguments=['0', '0', '0', '-1.5707963', '0', '-1.5707963', 'camera_link', 'camera_link_optical'])
+
+    return LaunchDescription([
+        DeclareLaunchArgument('gui', default_value='true'),
+        DeclareLaunchArgument('headless', default_value='false'),
+        DeclareLaunchArgument('base_height', default_value='0.78', description='Chest height above ground in m'),
+        AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', pkg),
+        gz_gui, gz_headless, robot_state_pub, spawn, bridge, tf_camera, tf_optical,
+    ])
