@@ -27,11 +27,6 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(gz_launch),
         launch_arguments={'gz_args': f'-r -v2 {world}'}.items(),
         condition=IfCondition(LaunchConfiguration('gui')))
-    
-    gz_headless = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(gz_launch),
-        launch_arguments={'gz_args': f'-r -s --headless-rendering -v2 {world}'}.items(),
-        condition=IfCondition(LaunchConfiguration('headless')))
 
     robot_state_pub = Node(
         package='robot_state_publisher', 
@@ -59,8 +54,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true'),
-        DeclareLaunchArgument('headless', default_value='false'),
         DeclareLaunchArgument('base_height', default_value='0.78', description='Chest height above ground in m'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', pkg),
-        gz_gui, gz_headless, robot_state_pub, spawn, bridge,
+        gz_gui, robot_state_pub, spawn, bridge,
     ])

@@ -1,21 +1,26 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!-- This URDF represents the Finley Humanoid robot. This URDF is a modified version of Humanoid_URDF_9-10, exported in the 2025-26 timeframe. 
-This model represents all joints from the waist down as fixed: 
-[chestturn	fixed
-waistlean
-abdominalcrunch
-hiplift_left
-hiprotate_left
-thighlift_left
-knee_left
-ankle_left
-hiplift_right
-hiprotate_right
-thighlift_right
-knee_right
-ankle_right]
-All remaining joints have full dexterity (360 degrees of rotation).
-This model also includes a camera joint and a Gazebo camera sensor, linked to the head of the robot.
+Changes made from the original Humanoid_URDF_9-10 include:
+  This model represents all joints from the waist down as fixed: 
+  [chestturn	fixed
+  waistlean
+  abdominalcrunch
+  hiplift_left
+  hiprotate_left
+  thighlift_left
+  knee_left
+  ankle_left
+  hiplift_right
+  hiprotate_right
+  thighlift_right
+  knee_right
+  ankle_right]
+  All remaining joints have full dexterity (360 degrees of rotation).
+
+  This model includes a camera joint and a Gazebo camera sensor, linked to the head of the robot.
+
+  This model includes a Gazebo Joint State Publisher plugin, which publishes the joint 
+  states of the robot
 -->
 <robot name="Humanoid_URDF_9-10">
   <link name="chest">
@@ -830,4 +835,35 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
       </camera>
     </sensor>
   </gazebo>
+
+  <!-- ros2_control control block for Gazebo joint actuation -->
+  <ros2_control name="joint_trajectory_controller" type="system">
+    <!-- when using ros2 control with the real robot, we will want to create a new hardware plugin-->
+    <hardware>
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="elbow_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+  <!-- GAZEBO PLUGINS-->
+  <!-- Gazebo Joint State Publisher -->
+  <gazebo>
+    <plugin
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+      <topic>/world/finley_world/model/finley/joint_state</topic>
+    </plugin>
+  </gazebo>
+  <!-- ros2 control-->
+  <gazebo>
+      <plugin filename="libgz_ros2_control-system.so"
+              name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+          <parameters>/home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/config/controllers.yaml</parameters>
+      </plugin>
+  </gazebo>
 </robot>
+
+ros2 run controller_manager spawner joint_trajectory_controller -c /controller_manager --param-file /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/config/controllers.yaml

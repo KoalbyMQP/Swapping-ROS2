@@ -23,7 +23,7 @@ def generate_launch_description():
     with open(os.path.join(pkg, 'urdf/Humanoid_URDF_9-10 camera/urdf', 'Humanoid_URDF_9-10 camera.urdf')) as f:
         urdf = f.read()
 
-    # This starts the gazebo GUI using installed ros_gz_sim package. 
+    # This starts the gazebo GUI by calling a launch file in the installed ros_gz_sim package
     gz_gui = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),
         launch_arguments={'gz_args': f'-r -v2 {world}'}.items(),
@@ -40,6 +40,8 @@ def generate_launch_description():
     )
 
     # Keep the name "finley": the bridge config's joint_state topic uses it.
+    # This node spawns the robot in Gazebo using the URDF string read above. 
+    # The robot is spawned at the origin with a height of base_height above the ground.
     spawn = Node(
         package='ros_gz_sim', 
         executable='create',
