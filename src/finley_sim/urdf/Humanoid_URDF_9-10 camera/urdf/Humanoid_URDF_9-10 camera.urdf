@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <!-- This URDF represents the Finley Humanoid robot. This URDF is a modified version of Humanoid_URDF_9-10, exported in the 2025-26 timeframe. 
 This model represents all joints from the waist down as fixed: 
 [chestturn	fixed
@@ -16,7 +17,6 @@ ankle_right]
 All remaining joints have full dexterity (360 degrees of rotation).
 This model also includes a camera joint and a Gazebo camera sensor, linked to the head of the robot.
 -->
-<?xml version='1.0' encoding='utf-8'?>
 <robot name="Humanoid_URDF_9-10">
   <link name="chest">
     <inertial>

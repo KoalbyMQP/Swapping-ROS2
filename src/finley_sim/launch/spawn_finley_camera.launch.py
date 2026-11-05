@@ -23,44 +23,61 @@ def generate_launch_description():
     with open(os.path.join(pkg, 'urdf/Humanoid_URDF_9-10 camera/urdf', 'Humanoid_URDF_9-10 camera.urdf')) as f:
         urdf = f.read()
 
+    # This starts the gazebo GUI using installed ros_gz_sim package. 
     gz_gui = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),
         launch_arguments={'gz_args': f'-r -v2 {world}'}.items(),
-        condition=IfCondition(LaunchConfiguration('gui')))
-    gz_headless = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(gz_launch),
-        launch_arguments={'gz_args': f'-r -s --headless-rendering -v2 {world}'}.items(),
-        condition=IfCondition(LaunchConfiguration('headless')))
+        condition=IfCondition(LaunchConfiguration('gui')),
+    )
 
+    # This node build into the Gazebo sim robot_state_publisher packagepublishes the state of 
+    # the robot to ROS topics - including joint states - using URDF
     robot_state_pub = Node(
-        package='robot_state_publisher', executable='robot_state_publisher',
-        parameters=[{'robot_description': urdf, 'use_sim_time': True}], output='screen')
+        package='robot_state_publisher', 
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': urdf, 'use_sim_time': True}], 
+        output='screen',
+    )
 
     # Keep the name "finley": the bridge config's joint_state topic uses it.
     spawn = Node(
-        package='ros_gz_sim', executable='create',
+        package='ros_gz_sim', 
+        executable='create',
         arguments=['-name', 'finley', '-string', urdf, '-x', '0', '-y', '0',
                    '-z', LaunchConfiguration('base_height')],
-        output='screen')
+        output='screen',
+    )
 
+    # This node bridges ROS and Gazebo topics. It is configured by the ros_gz_bridge.yaml file,
+    # which specifies the topics that the robot can load.
     bridge = Node(
-        package='ros_gz_bridge', executable='parameter_bridge',
+        package='ros_gz_bridge', 
+        executable='parameter_bridge',
         parameters=[{'config_file': os.path.join(pkg, 'config', 'ros_gz_bridge.yaml'),
-                     'use_sim_time': True}], output='screen')
+                     'use_sim_time': True}], 
+        output='screen'
+    )
 
     # TF for the camera frames. Keep these in sync with the sensor <pose> in the URDF
     # (CAMERA_LINK / CAMERA_POSE in patch_urdf.py). Args: x y z yaw pitch roll parent child
+    # This node orients the camera frame relative to the robot's head frame
     tf_camera = Node(
-        package='tf2_ros', executable='static_transform_publisher',
-        arguments=['0.05', '-0.045', '0', '0', '0', '1.5707963', 'head', 'camera_link'])
+        package='tf2_ros', 
+        executable='static_transform_publisher',
+        arguments=['0.05', '-0.045', '0', '0', '0', '1.5707963', 'head', 'camera_link'],
+    )
+
+    # This node rotates the camera frame to match the XYZ frame used by ROS image processing tools.
+    # Z forward, X right, Y down
     tf_optical = Node(
-        package='tf2_ros', executable='static_transform_publisher',
-        arguments=['0', '0', '0', '-1.5707963', '0', '-1.5707963', 'camera_link', 'camera_link_optical'])
+        package='tf2_ros', 
+        executable='static_transform_publisher',
+        arguments=['0', '0', '0', '-1.5707963', '0', '-1.5707963', 'camera_link', 'camera_link_optical'],
+    )
 
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true'),
-        DeclareLaunchArgument('headless', default_value='false'),
         DeclareLaunchArgument('base_height', default_value='0.78', description='Chest height above ground in m'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', pkg),
-        gz_gui, gz_headless, robot_state_pub, spawn, bridge, tf_camera, tf_optical,
+        gz_gui, robot_state_pub, spawn, bridge, tf_camera, tf_optical,
     ])

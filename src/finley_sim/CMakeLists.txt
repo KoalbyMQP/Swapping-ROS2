@@ -12,6 +12,7 @@ install(DIRECTORY "urdf/Humanoid_URDF_9-10/meshes/"
   DESTINATION share/${PROJECT_NAME}/meshes/)
 
 install(DIRECTORY "urdf/Humanoid_URDF_9-10 camera/meshes/"
- DESTINATION share/${PROJECT_NAME}/meshes/)
+  DESTINATION share/${PROJECT_NAME}/meshes/)
+
 
 ament_package()

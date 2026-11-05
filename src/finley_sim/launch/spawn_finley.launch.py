@@ -27,26 +27,35 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(gz_launch),
         launch_arguments={'gz_args': f'-r -v2 {world}'}.items(),
         condition=IfCondition(LaunchConfiguration('gui')))
+    
     gz_headless = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),
         launch_arguments={'gz_args': f'-r -s --headless-rendering -v2 {world}'}.items(),
         condition=IfCondition(LaunchConfiguration('headless')))
 
     robot_state_pub = Node(
-        package='robot_state_publisher', executable='robot_state_publisher',
-        parameters=[{'robot_description': urdf, 'use_sim_time': True}], output='screen')
+        package='robot_state_publisher', 
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': urdf, 'use_sim_time': True}], 
+        output='screen'
+    )
 
     # Keep the name "finley": the bridge config's joint_state topic uses it.
     spawn = Node(
-        package='ros_gz_sim', executable='create',
+        package='ros_gz_sim',
+        executable='create',
         arguments=['-name', 'finley', '-string', urdf, '-x', '0', '-y', '0',
                    '-z', LaunchConfiguration('base_height')],
-        output='screen')
+        output='screen',
+    )
 
     bridge = Node(
-        package='ros_gz_bridge', executable='parameter_bridge',
+        package='ros_gz_bridge', 
+        executable='parameter_bridge',
         parameters=[{'config_file': os.path.join(pkg, 'config', 'ros_gz_bridge.yaml'),
-                     'use_sim_time': True}], output='screen')
+                     'use_sim_time': True}], 
+        output='screen',
+    )
 
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true'),
