@@ -32,7 +32,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/chest.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/chest.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -41,7 +41,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/chest.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/chest.STL" />
       </geometry>
     </collision>
   </link>
@@ -54,7 +54,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/neck.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/neck.STL" />
       </geometry>
       <material name="">
         <color rgba="1 0.501960784313725 0.501960784313725 1" />
@@ -63,7 +63,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/neck.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/neck.STL" />
       </geometry>
     </collision>
   </link>
@@ -82,7 +82,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/head.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/head.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -91,7 +91,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/head.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/head.STL" />
       </geometry>
     </collision>
   </link>
@@ -110,7 +110,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -119,7 +119,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -138,7 +138,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -147,7 +147,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -166,7 +166,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -175,7 +175,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -194,7 +194,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -203,7 +203,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -222,7 +222,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -231,7 +231,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -250,7 +250,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -259,7 +259,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -278,7 +278,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -287,7 +287,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -306,7 +306,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -315,7 +315,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -334,7 +334,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -343,7 +343,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -362,7 +362,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -371,7 +371,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -390,7 +390,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -399,7 +399,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -418,7 +418,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -427,7 +427,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -446,7 +446,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/waist.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/waist.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -455,7 +455,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/waist.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/waist.STL" />
       </geometry>
     </collision>
   </link>
@@ -473,7 +473,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/abdominals.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/abdominals.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -482,7 +482,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/abdominals.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/abdominals.STL" />
       </geometry>
     </collision>
   </link>
@@ -500,7 +500,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/pelvis.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/pelvis.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -509,7 +509,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/pelvis.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/pelvis.STL" />
       </geometry>
     </collision>
   </link>
@@ -527,7 +527,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -536,7 +536,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -554,7 +554,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -563,7 +563,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -581,7 +581,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -590,7 +590,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -608,7 +608,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -617,7 +617,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -635,7 +635,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -644,7 +644,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -662,7 +662,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -671,7 +671,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -689,7 +689,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -698,7 +698,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -716,7 +716,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -725,7 +725,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -743,7 +743,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -752,7 +752,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -770,7 +770,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -779,7 +779,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -838,7 +838,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
 
   <!-- ros2_control control block for Gazebo joint actuation -->
   <ros2_control name="joint_trajectory_controller" type="system">
-    <!-- when using ros2 control with the real robot, we will want to create a new hardware plugin-->
+    <!-- TODO: when using ros2 control with the real robot, we will want to create a new hardware-->
     <hardware>
         <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
@@ -861,9 +861,7 @@ Changes made from the original Humanoid_URDF_9-10 include:
   <gazebo>
       <plugin filename="libgz_ros2_control-system.so"
               name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-          <parameters>/home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/config/controllers.yaml</parameters>
+          <parameters>/home/tim-galica/MQP/gazebo-ros/install/finley_control/share/finley_control/config/controllers.yaml</parameters>
       </plugin>
   </gazebo>
 </robot>
-
-ros2 run controller_manager spawner joint_trajectory_controller -c /controller_manager --param-file /home/tim-galica/MQP/gazebo-ros/install/finley_sim/share/finley_sim/config/controllers.yaml
