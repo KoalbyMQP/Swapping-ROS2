@@ -13,6 +13,7 @@ from tf2_ros.buffer import Buffer
 import tf2_geometry_msgs
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from control_msgs.msg import DynamicJointState
+from controller_manager_msgs.srv import ListControllers
 from rclpy.duration import Duration
 
 import math
@@ -23,11 +24,10 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 
 # This node, upon being ran, will simply publish a JointTrajectory to topic joint_trajectory_controller/joint_trajectory\
 # for all motors to move to the 0 position
-class SpawnFinley(Node):
+class SpawnFinleyJoints(Node):
     def __init__(self):
 
-        # TODO: Initialize node, name it 'controller'
-        super().__init__('spawn_finley')
+        super().__init__('spawn_finley_joints')
 
         # listen for joint states
         self.joint_broadcase_sub = self.create_subscription(
@@ -49,7 +49,7 @@ class SpawnFinley(Node):
         zero_traj.joint_names = msg.joint_names
 
         point = JointTrajectoryPoint()
-        point.positions = [0.2] * len(msg.joint_names)
+        point.positions = [0.0] * len(msg.joint_names)
 
         point.time_from_start.sec = 2
         point.time_from_start.nanosec = 0
@@ -66,7 +66,7 @@ class SpawnFinley(Node):
 def main(args=None):
     rclpy.init(args=args)
 
-    node = SpawnFinley()
+    node = SpawnFinleyJoints()
     executor = SingleThreadedExecutor()
     executor.add_node(node)
 

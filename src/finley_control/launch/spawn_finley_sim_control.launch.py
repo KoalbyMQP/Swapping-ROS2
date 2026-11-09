@@ -4,7 +4,8 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import RegisterEventHandler, IncludeLaunchDescription
+from launch.event_handlers import OnProcessExit
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -26,7 +27,7 @@ def generate_launch_description():
 
     configure_finley_joints = Node(
         package='finley_control',
-        executable='spawn_finley.py',
+        executable='spawn_finley_joints.py',
         output='screen',
     )
 
@@ -45,4 +46,10 @@ def generate_launch_description():
         output='screen',
     )
 
-    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster, configure_finley_joints])
+    # This will ensure that the init node will not be ran unti lthe controllers start
+    start_initialization = RegisterEventHandler(OnProcessExit(
+        target_action=joint_trajectory_controller,
+        on_exit=[configure_finley_joints]
+    ))
+
+    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster, start_initialization])

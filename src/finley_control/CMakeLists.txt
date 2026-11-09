@@ -7,7 +7,7 @@ install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME})
 
 install(PROGRAMS
-  src/spawn_finley.py
+  src/spawn_finley_joints.py
   DESTINATION lib/finley_control
   )
 
