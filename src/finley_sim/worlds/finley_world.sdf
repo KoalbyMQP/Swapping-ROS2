@@ -22,6 +22,63 @@
       <direction>-0.5 0.1 -0.9</direction>
     </light>
 
+    <!--Chunk to include april tag in the world-->
+    <model name="april_tag_0">
+        <static>true</static>
+
+        <pose>0 -0.50 0.55 1.5708 1.5708 0</pose>
+
+        <link name="tag_link">
+          <!-- Front of AprilTag -->
+          <visual name="tag_front">
+              <pose>0 0 0.0001 0 0 0</pose>
+
+              <geometry>
+                  <plane>
+                      <normal>0 0 1</normal>
+                      <size>0.16 0.16</size>
+                  </plane>
+              </geometry>
+
+              <material>
+                <ambient>1 1 1 1</ambient>
+                <diffuse>1 1 1 1</diffuse>
+                <pbr>
+                  <metal>
+                    <albedo_map>file:///home/tim-galica/MQP/gazebo-ros/install/finley_description/share/finley_description/models/AprilTags/tag36_11_00000.png</albedo_map>
+                    <metalness>0.0</metalness>
+                    <roughness>1.0</roughness>
+                  </metal>
+                </pbr>
+              </material>
+          </visual>
+
+          <!-- Back of AprilTag -->
+          <visual name="tag_back">
+              <pose>0 0 -0.0001 3.14159 0 0</pose>
+
+              <geometry>
+                  <plane>
+                      <normal>0 0 1</normal>
+                      <size>0.16 0.16</size>
+                  </plane>
+              </geometry>
+
+              <material>
+                <ambient>1 1 1 1</ambient>
+                <diffuse>1 1 1 1</diffuse>
+                <pbr>
+                  <metal>
+                    <albedo_map>file:///home/tim-galica/MQP/gazebo-ros/install/finley_description/share/finley_description/models/AprilTags/tag36_11_00000.png</albedo_map>
+                    <metalness>0.0</metalness>
+                    <roughness>1.0</roughness>
+                  </metal>
+                </pbr>
+              </material>
+          </visual>
+        </link>
+    </model>
+
     <model name="ground_plane">
       <static>true</static>
       <link name="link">

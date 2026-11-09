@@ -1,8 +1,10 @@
-# Topic: 
+# Commonly used topics in ROS2 swapping
+
+## Topic 1: 
     /joint_trajectory_controller/joint_trajectory
-# Type: 
+#### Type: 
     trajectory_msgs/msg/JointTrajectory
- # Data Structure:
+#### Data Structure:
     # The header is used to specify the coordinate frame and the reference time for
     # the trajectory durations
     std_msgs/Header header
@@ -27,11 +29,11 @@
             uint32 nanosec
 
 
-# Topic: 
+## Topic 2: 
     /dynamic_joint_states
-# Type: 
+#### Type: 
     control_msgs/msg/DynamicJointState
- # Data Structure:
+#### Data Structure:
     std_msgs/Header header
         builtin_interfaces/Time stamp
             int32 sec
@@ -46,11 +48,11 @@
         string[] interface_names
         float64[] values
 
-# Topic: 
+## Topic 3: 
     /joint_states (similar to /dynamic_joint_states)
-# Type: 
+#### Type: 
     sensor_msgs/msg/JointState
- # Data Structure:
+#### Data Structure:
     # This is a message that holds data to describe the state of a set of torque controlled joints.
     #
     # The state of each joint (revolute or prismatic) is defined by:

@@ -13,4 +13,7 @@ install(DIRECTORY "models/Humanoid_URDF_9-10/meshes/"
 install(DIRECTORY "models/Humanoid_URDF_9-10_camera/meshes/"
   DESTINATION share/${PROJECT_NAME}/meshes/)
 
+install(DIRECTORY "models/AprilTags/"
+  DESTINATION share/${PROJECT_NAME}/AprilTags/)
+
 ament_package()
