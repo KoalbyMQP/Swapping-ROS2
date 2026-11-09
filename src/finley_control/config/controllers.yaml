@@ -12,9 +12,24 @@ controller_manager:
 joint_trajectory_controller:
   ros__parameters:
     joints:
+      - neckturn
+      - headnod
+      - shoulderspin_left
+      - biceplift_left
       - elbow_left
+      - wristspin_left
+      - handcurl_left
+      - grip_left
+      - shoulderspin_right
+      - biceplift_right
+      - elbow_right
+      - wristspin_right
+      - handcurl_right
+      - grip_right
     command_interfaces:
       - position
     state_interfaces:
       - position
       - velocity
+
+    allow_partial_joints_goal: true

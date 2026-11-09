@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!-- This URDF represents the Finley Humanoid robot. This URDF is a modified version of Humanoid_URDF_9-10, exported in the 2025-26 timeframe. 
-Changes made from the original Humanoid_URDF_9-10 include:
-  This model represents all joints from the waist down as fixed: 
+NOTE: A different URDF might need to be created when the time comes for the real robot
+Changes made from the original Humanoid_URDF_9-10:
+  Fix all joints from the waist down (last updated 11.06.2026): 
   [chestturn	fixed
   waistlean
   abdominalcrunch
@@ -15,14 +16,17 @@ Changes made from the original Humanoid_URDF_9-10 include:
   thighlift_right
   knee_right
   ankle_right]
-  All remaining joints have full dexterity (360 degrees of rotation).
 
-  This model includes a camera joint and a Gazebo camera sensor, linked to the head of the robot.
+  Included a camera joint and a Gazebo camera sensor, linked to the head of the robot.
 
-  This model includes a Gazebo Joint State Publisher plugin, which publishes the joint 
-  states of the robot
+  Included Gazebo plugin to publish the joint states of the robot
+
+  Included ros2_control block that uses controllers to actuate joints
+
+  Created world link and included chest_to_world joint to fix the chest of the robot to the world (prevents robot from falling over in Gazebo)
 -->
 <robot name="Humanoid_URDF_9-10">
+  <link name="world"></link>
   <link name="chest">
     <inertial>
       <origin xyz="0.000135656568234785 0.00237934778167711 0.0338209871223486" rpy="0 0 0" />
@@ -45,6 +49,12 @@ Changes made from the original Humanoid_URDF_9-10 include:
       </geometry>
     </collision>
   </link>
+  <!--This joint was added to fix the chest link to the world so that the robot stays in place-->
+  <joint name="chest_to_world" type="fixed">
+    <parent link="world"/>
+    <child link="chest"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
   <link name="neck">
     <inertial>
       <origin xyz="0.000463690787653675 0.00902012394205852 3.1038774717107E-08" rpy="0 0 0" />
@@ -842,7 +852,72 @@ Changes made from the original Humanoid_URDF_9-10 include:
     <hardware>
         <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
+    <joint name="neckturn">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="headnod">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="shoulderspin_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="biceplift_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
     <joint name="elbow_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="wristspin_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="handcurl_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="grip_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="shoulderspin_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="biceplift_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="elbow_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="wristspin_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="handcurl_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="grip_right">
         <command_interface name="position"/>
         <state_interface name="position"/>
         <state_interface name="velocity"/>

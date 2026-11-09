@@ -6,4 +6,9 @@ find_package(ament_cmake REQUIRED)
 install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME})
 
+install(PROGRAMS
+  src/spawn_finley.py
+  DESTINATION lib/finley_control
+  )
+
 ament_package()

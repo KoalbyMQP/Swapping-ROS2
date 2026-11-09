@@ -1,4 +1,4 @@
-'''This launch file launches the '''
+'''This launch file will launch finley in the sim with the camera and start the ros2_control nodes necessary for joint actuation'''
 
 import os
 
@@ -24,6 +24,12 @@ def generate_launch_description():
         launch_arguments={'use_sim_time': use_sim_time}.items()
     )
 
+    configure_finley_joints = Node(
+        package='finley_control',
+        executable='spawn_finley.py',
+        output='screen',
+    )
+
     # Start joint_trajectory_controller and joint_state_broadcaster controllers.
     # These controllers belong to the ros2_control controller manager package used for joint actuation
     joint_trajectory_controller = Node(
@@ -39,4 +45,4 @@ def generate_launch_description():
         output='screen',
     )
 
-    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster])
+    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster, configure_finley_joints])
