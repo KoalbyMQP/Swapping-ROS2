@@ -1,23 +1,32 @@
-<!-- This URDF represents the Finley Humanoid robot. This URDF is a modified version of Humanoid_URDF_9-10, exported in the 2025-26 timeframe. 
-This model represents all joints from the waist down as fixed: 
-[chestturn	fixed
-waistlean
-abdominalcrunch
-hiplift_left
-hiprotate_left
-thighlift_left
-knee_left
-ankle_left
-hiplift_right
-hiprotate_right
-thighlift_right
-knee_right
-ankle_right]
-All remaining joints have full dexterity (360 degrees of rotation).
-This model also includes a camera joint and a Gazebo camera sensor, linked to the head of the robot.
--->
 <?xml version='1.0' encoding='utf-8'?>
+<!-- This URDF represents the Finley Humanoid robot. This URDF is a modified version of Humanoid_URDF_9-10, exported in the 2025-26 timeframe. 
+NOTE: A different URDF might need to be created when the time comes for the real robot
+Changes made from the original Humanoid_URDF_9-10:
+  Fix all joints from the waist down (last updated 11.06.2026): 
+  [chestturn	fixed
+  waistlean
+  abdominalcrunch
+  hiplift_left
+  hiprotate_left
+  thighlift_left
+  knee_left
+  ankle_left
+  hiplift_right
+  hiprotate_right
+  thighlift_right
+  knee_right
+  ankle_right]
+
+  Included a camera joint and a Gazebo camera sensor, linked to the head of the robot.
+
+  Included Gazebo plugin to publish the joint states of the robot
+
+  Included ros2_control block that uses controllers to actuate joints
+
+  Created world link and included chest_to_world joint to fix the chest of the robot to the world (prevents robot from falling over in Gazebo)
+-->
 <robot name="Humanoid_URDF_9-10">
+  <link name="world"></link>
   <link name="chest">
     <inertial>
       <origin xyz="0.000135656568234785 0.00237934778167711 0.0338209871223486" rpy="0 0 0" />
@@ -27,7 +36,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/chest.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/chest.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -36,10 +45,16 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/chest.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/chest.STL" />
       </geometry>
     </collision>
   </link>
+  <!--This joint was added to fix the chest link to the world so that the robot stays in place-->
+  <joint name="chest_to_world" type="fixed">
+    <parent link="world"/>
+    <child link="chest"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
   <link name="neck">
     <inertial>
       <origin xyz="0.000463690787653675 0.00902012394205852 3.1038774717107E-08" rpy="0 0 0" />
@@ -49,7 +64,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/neck.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/neck.STL" />
       </geometry>
       <material name="">
         <color rgba="1 0.501960784313725 0.501960784313725 1" />
@@ -58,7 +73,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/neck.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/neck.STL" />
       </geometry>
     </collision>
   </link>
@@ -77,7 +92,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/head.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/head.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -86,7 +101,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/head.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/head.STL" />
       </geometry>
     </collision>
   </link>
@@ -105,7 +120,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -114,7 +129,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -133,7 +148,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -142,7 +157,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -161,7 +176,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -170,7 +185,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -189,7 +204,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -198,7 +213,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -217,7 +232,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -226,7 +241,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -245,7 +260,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -254,7 +269,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -273,7 +288,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -282,7 +297,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shoulder_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shoulder_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -301,7 +316,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -310,7 +325,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/bicep_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/bicep_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -329,7 +344,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -338,7 +353,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/forearm_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/forearm_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -357,7 +372,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -366,7 +381,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/wrist_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/wrist_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -385,7 +400,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -394,7 +409,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hand_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hand_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -413,7 +428,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -422,7 +437,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/gripper_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/gripper_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -441,7 +456,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/waist.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/waist.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -450,7 +465,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/waist.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/waist.STL" />
       </geometry>
     </collision>
   </link>
@@ -468,7 +483,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/abdominals.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/abdominals.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -477,7 +492,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/abdominals.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/abdominals.STL" />
       </geometry>
     </collision>
   </link>
@@ -495,7 +510,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/pelvis.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/pelvis.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -504,7 +519,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/pelvis.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/pelvis.STL" />
       </geometry>
     </collision>
   </link>
@@ -522,7 +537,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -531,7 +546,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -549,7 +564,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -558,7 +573,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -576,7 +591,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -585,7 +600,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -603,7 +618,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -612,7 +627,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -630,7 +645,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_left.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -639,7 +654,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_left.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_left.STL" />
       </geometry>
     </collision>
   </link>
@@ -657,7 +672,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -666,7 +681,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hip_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hip_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -684,7 +699,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -693,7 +708,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/hipconnector_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/hipconnector_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -711,7 +726,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -720,7 +735,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/thigh_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/thigh_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -738,7 +753,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -747,7 +762,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/shin_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/shin_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -765,7 +780,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_right.STL" />
       </geometry>
       <material name="">
         <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -774,7 +789,7 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="../meshes/foot_right.STL" />
+        <mesh filename="package://finley_description/models/Humanoid_URDF_9-10_camera/meshes/foot_right.STL" />
       </geometry>
     </collision>
   </link>
@@ -829,5 +844,99 @@ This model also includes a camera joint and a Gazebo camera sensor, linked to th
         </depth_camera>
       </camera>
     </sensor>
+  </gazebo>
+
+  <!-- ros2_control control block for Gazebo joint actuation -->
+  <ros2_control name="joint_trajectory_controller" type="system">
+    <!-- TODO: when using ros2 control with the real robot, we will want to create a new hardware-->
+    <hardware>
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="neckturn">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="headnod">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="shoulderspin_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="biceplift_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="elbow_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="wristspin_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="handcurl_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="grip_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="shoulderspin_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="biceplift_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="elbow_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="wristspin_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="handcurl_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="grip_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+  <!-- GAZEBO PLUGINS-->
+  <!-- Gazebo Joint State Publisher -->
+  <gazebo>
+    <plugin
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+      <topic>/world/finley_world/model/finley/joint_state</topic>
+    </plugin>
+  </gazebo>
+  <!-- ros2 control-->
+  <gazebo>
+      <plugin filename="libgz_ros2_control-system.so"
+              name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+          <parameters>/home/tim-galica/MQP/gazebo-ros/install/finley_control/share/finley_control/config/controllers.yaml</parameters>
+      </plugin>
   </gazebo>
 </robot>
