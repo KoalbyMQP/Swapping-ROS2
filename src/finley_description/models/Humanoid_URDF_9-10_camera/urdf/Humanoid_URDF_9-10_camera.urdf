@@ -49,11 +49,11 @@ Changes made from the original Humanoid_URDF_9-10:
       </geometry>
     </collision>
   </link>
-  <!--This joint was added to fix the chest link to the world so that the robot stays in place-->
+  <!--This joint was added to fix the chest link to the world so that the robot stays in place. z = 0.755m above the world-->
   <joint name="chest_to_world" type="fixed">
     <parent link="world"/>
     <child link="chest"/>
-    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <origin xyz="0 0 0.75" rpy="0 0 0"/>
   </joint>
   <link name="neck">
     <inertial>
@@ -848,7 +848,7 @@ Changes made from the original Humanoid_URDF_9-10:
 
   <!-- ros2_control control block for Gazebo joint actuation -->
   <ros2_control name="joint_trajectory_controller" type="system">
-    <!-- TODO: when using ros2 control with the real robot, we will want to create a new hardware-->
+    <!-- TODO: when using ros2 control with the real robot, we will want to create a new hardware plugin-->
     <hardware>
         <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>

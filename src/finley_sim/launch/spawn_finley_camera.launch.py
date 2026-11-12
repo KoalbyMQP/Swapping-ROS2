@@ -54,7 +54,7 @@ def generate_launch_description():
         package='ros_gz_sim', 
         executable='create',
         arguments=['-name', 'finley', '-string', urdf, '-x', '0', '-y', '0',
-                   '-z', LaunchConfiguration('base_height')],
+                   '-z', '0'],
         output='screen',
     )
 
@@ -87,7 +87,6 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true'),
-        DeclareLaunchArgument('base_height', default_value='0.78', description='Chest height above ground in m'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', sim_pkg),
         set_gz_resource_path, gz_gui, robot_state_pub, spawn, bridge, tf_camera, tf_optical,
     ])
