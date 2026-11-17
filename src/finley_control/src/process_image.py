@@ -23,11 +23,21 @@ class ProcessImage(Node):
         self.bridge = CvBridge()
 
 
-        # Camera intrinsics
-        fx = 277.191
-        fy = 277.191
-        cx = 160.0
-        cy = 120.0
+        # Camera intrinsics (13MP)
+        '''fx = 3645.066
+        fy = 3645.066
+        cx = 2104.0
+        cy = 1560.0
+        # 640x480
+        fx = 554.3827128226441
+        fy = 554.3827128226441
+        cx = 320.0
+        cy = 240.0'''
+        # 1052x780
+        fx= 911.266
+        fy = 911.266
+        cx = 526.0
+        cy = 390.0
 
         # intrinsic camera matrix
         self.camera_matrix = np.array([
@@ -38,12 +48,21 @@ class ProcessImage(Node):
         # Distortion coefficients specific to camera (k1, k2, p1, p2, k3)
         self.dist_coeffs = np.array([0.0, 0.0, 0.0, 0.0, 0.0])
 
-        # AprilTag parameters
-        self.tag_size = 0.11  # meters
+        # Hardcode april tag size. This value doesn't really matter because size does 
+        # not matter for pose calculation
+        self.tag_size = 0.05  # meters
 
         # init dictionary for 36_11 AprilTag family as well as parameters for tag detection
         self.dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11)
         self.detector_params = cv2.aruco.DetectorParameters_create()
+        self.detector_params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
+
+
+        # Store april tag corner pixel coordinates
+        self.corners = []
+
+        # store april tag depth
+        self.depth = 0.0
 
         # TF2
         # This lets you use the command:
@@ -58,7 +77,14 @@ class ProcessImage(Node):
         self.head_camera_sub = self.create_subscription(
             Image,
             '/head_camera/image',
-            self.handle_image,
+            self.handle_rgb_image,
+            qos_profile_sensor_data
+        )
+
+        self.head_camera_sub = self.create_subscription(
+            Image,
+            '/head_camera/depth_image',
+            self.handle_depth_image,
             qos_profile_sensor_data
         )
 
@@ -78,10 +104,10 @@ class ProcessImage(Node):
         self.get_logger().info('Detecting April Tags')
 
 
-    def handle_image(self, msg):
+    def handle_rgb_image(self, msg):
         """Mostly AI generated function to take in the image, detect April Tags, 
         and find the pose of the tag in reference to the chest frame"""
-
+        
         # Convert ROS image to OpenCV image
         image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='rgb8')
 
@@ -92,11 +118,15 @@ class ProcessImage(Node):
         # corners = pixel coords of the 4 corners of each tag
         # ids = AprilTag IDs
         # rejected = region in image that OpenCV thinks could be an April Tag but is not recognized as a valid marker
-        corners, ids, rejected = cv2.aruco.detectMarkers(
+        self.corners, ids, rejected = cv2.aruco.detectMarkers(
             gray_image,
             self.dictionary,
             parameters=self.detector_params
         )
+        cv2.imwrite('/tmp/frame.png', gray_image)
+        print(gray_image.shape, gray_image.min(), gray_image.max(), 'rejected:', len(rejected))
+
+        print("corners: ", self.corners)
 
         # Return if no april tags found
         if ids is None:
@@ -107,7 +137,7 @@ class ProcessImage(Node):
         # tvecs = translation vectors of each tag relative to the camera
         # _objPoints = 3D coordinates of the tag corners in the tag's local coordinate system
         rvecs, tvecs, _objPoints = cv2.aruco.estimatePoseSingleMarkers(
-            corners,
+            self.corners,
             self.tag_size,
             self.camera_matrix,
             self.dist_coeffs
@@ -133,6 +163,13 @@ class ProcessImage(Node):
             camera_pose.pose.orientation.z = 0.0
             camera_pose.pose.orientation.w = 1.0
 
+            self.get_logger().info(
+                f'Tag {tag_id} in camera frame: '
+                f'x={camera_pose.pose.position.x:.3f}, '
+                f'y={camera_pose.pose.position.y:.3f}, '
+                f'z={camera_pose.pose.position.z:.3f}'
+            )
+
             # Transform AprilTag pose from camera frame to chest frame
             chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=0.1))
             self.april_tag_pose_pub.publish(chest_pose)
@@ -146,6 +183,22 @@ class ProcessImage(Node):
 
             self.publish_marker(chest_pose)
 
+    def handle_depth_image(self, msg):
+        depth_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
+        depth_cumulative = 0.0
+        # Loop through each corner pixel and print the depth of the pixel
+        for marker_index, marker_corners in enumerate(self.corners, start=1):
+            for corner_index, (pixel_x, pixel_y) in enumerate(
+                marker_corners.reshape(-1, 2), start=1
+            ):
+                x = int(round(float(pixel_x)))
+                y = int(round(float(pixel_y)))
+
+                depth = depth_img[y, x]
+                depth_cumulative += depth
+        self.depth = depth_cumulative * 0.25
+        self.get_logger().info(f'Estimated depth of April Tag is {self.depth}')
+        
 
     def publish_marker(self, tag_pose):
 
