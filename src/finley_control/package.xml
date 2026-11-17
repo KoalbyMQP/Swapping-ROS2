@@ -2,8 +2,8 @@
 <package format="3">
   <name>finley_control</name>
   <version>0.0.1</version>
-  <description>Control for Finley</description>
-  <maintainer email="you@example.com">you</maintainer>
+  <description>Package is reponsible for sensor based control of the humanoid robot</description>
+  <maintainer email="tmgalica@wpi.edu">you</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

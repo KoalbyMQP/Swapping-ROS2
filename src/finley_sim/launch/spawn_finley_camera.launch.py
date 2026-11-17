@@ -24,6 +24,32 @@ def generate_launch_description():
     with open(os.path.join(description_pkg, 'models/Humanoid_URDF_9-10_camera/urdf', 'Humanoid_URDF_9-10_camera.urdf')) as f:
         urdf = f.read()
 
+    # Finds the controller YAML file, then finds the robot URDF file, 
+    # then replaces the CONTROLLERS_CONFIG_PATH placeholder with the actual controller file path
+    # This all allows for the user of the ROS workspace to seamlessly download, build, and run this launch file
+    controllers_path = os.path.join(
+        get_package_share_directory('finley_control'),
+        'config',
+        'controllers.yaml'
+    )
+    urdf_path = os.path.join(
+        get_package_share_directory('finley_description'),
+        'models', 'Humanoid_URDF_9-10_camera', 'urdf', 'Humanoid_URDF_9-10_camera.urdf'
+    )
+    with open(urdf_path, 'r') as file:
+        robot_description = file.read()
+    robot_description = robot_description.replace(
+        'CONTROLLERS_CONFIG_PATH',
+        controllers_path
+    )
+
+    # Ensures world SDF file can find AprilTag paths 
+    os.environ['GZ_SIM_RESOURCE_PATH'] = (
+        os.environ.get('GZ_SIM_RESOURCE_PATH', '') 
+        + os.pathsep 
+        + 'finley_description'
+    )
+
     # This starts the gazebo GUI by calling a launch file in the installed ros_gz_sim package
     gz_gui = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),

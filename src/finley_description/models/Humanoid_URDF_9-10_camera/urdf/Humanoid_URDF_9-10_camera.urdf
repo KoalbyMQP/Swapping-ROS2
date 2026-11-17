@@ -961,7 +961,7 @@ Changes made from the original Humanoid_URDF_9-10:
   <gazebo>
       <plugin filename="libgz_ros2_control-system.so"
               name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-          <parameters>/home/tim-galica/MQP/gazebo-ros/install/finley_control/share/finley_control/config/controllers.yaml</parameters>
+          <parameters>CONTROLLERS_CONFIG_PATH</parameters>
       </plugin>
   </gazebo>
 </robot>

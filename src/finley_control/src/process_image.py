@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+'''This node is responsible for subscribing to an RGB image and a depth image that are aligned with each other, scanning the RGB image for AprilTags,
+and then if one is found use the two images to find the pose of the April Tag in the chest frame'''
+
 
 import rclpy
 import cv2
