@@ -26,7 +26,7 @@
     <model name="april_tag_0">
         <static>true</static>
 
-        <pose>0 -0.50 0.55 -0.45 0 0</pose>
+        <pose>0 -0.5 0.65 -0.45 0 0</pose>
 
         <link name="tag_link">
           <!-- Front of AprilTag -->
@@ -36,7 +36,7 @@
               <geometry>
                   <plane>
                       <normal>0 0 1</normal>
-                      <size>0.10 0.10</size>
+                      <size>0.02 0.02</size>
                   </plane>
               </geometry>
 
@@ -60,7 +60,7 @@
               <geometry>
                   <plane>
                       <normal>0 0 1</normal>
-                      <size>0.10 0.10</size>
+                      <size>0.02 0.02</size>
                   </plane>
               </geometry>
 

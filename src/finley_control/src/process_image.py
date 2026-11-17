@@ -22,40 +22,58 @@ class ProcessImage(Node):
 
         self.bridge = CvBridge()
 
+        # (fx, fy, cx, cy) -- we have mutliple here for mutliple camera resolutions, choose the ones that your RGB and depth cameras use
+        # Camera resolution: 640x480
+        intrinsics_640 = np.array([554.382, 554.382, 320.0, 240.0])
 
-        # Camera intrinsics (13MP)
-        '''fx = 3645.066
-        fy = 3645.066
-        cx = 2104.0
-        cy = 1560.0
-        # 640x480
-        fx = 554.3827128226441
-        fy = 554.3827128226441
-        cx = 320.0
-        cy = 240.0'''
-        # 1052x780
-        fx= 911.266
-        fy = 911.266
-        cx = 526.0
-        cy = 390.0
+        # Camera resolution: 1052x780
+        intrinsics_1052 = np.array([911.266, 911.266, 526.0, 390.0])
 
-        # intrinsic camera matrix
-        self.camera_matrix = np.array([
-            [fx, 0.0, cx],
-            [0.0, fy, cy],
-            [0.0, 0.0, 1.0]])
+        # Camera resolution: 1280x960
+        intrinsics_1280 = np.array([1108.765, 1108.765, 640.0, 480.0])
+
+        # Camera resolution: 2560x1290
+        intrinsics_2560 = np.array([1108.765, 1108.765, 640.0, 480.0])
+
+        # Camera resolution: 4208x3120
+        intrinsics_4208 = np.array([3645.066, 3645.066, 2104.0, 1560.0])
+
+        # RGB intrinsic camera matrix
+        rgb_intrinsics = intrinsics_4208
+        self.rgb_camera_matrix = np.array([
+            [rgb_intrinsics[0], 0.0,               rgb_intrinsics[2]],
+            [0.0,               rgb_intrinsics[1], rgb_intrinsics[3]],
+            [0.0,               0.0,               1.0]])
+
+        # Depth intrinsic camera matrix
+        depth_intrinsics = intrinsics_640
+        self.depth_camera_matrix = np.array([
+            [depth_intrinsics[0], 0.0,                 depth_intrinsics[2]],
+            [0.0,                 depth_intrinsics[1], depth_intrinsics[3]],
+            [0.0,                 0.0,                 1.0]])
+
+        
 
         # Distortion coefficients specific to camera (k1, k2, p1, p2, k3)
         self.dist_coeffs = np.array([0.0, 0.0, 0.0, 0.0, 0.0])
 
         # Hardcode april tag size. This value doesn't really matter because size does 
         # not matter for pose calculation
-        self.tag_size = 0.05  # meters
+        self.tag_size = 0.02  # meters
 
         # init dictionary for 36_11 AprilTag family as well as parameters for tag detection
         self.dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11)
         self.detector_params = cv2.aruco.DetectorParameters_create()
         self.detector_params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
+
+        p = self.detector_params
+        p.adaptiveThreshWinSizeMin = 20
+        p.adaptiveThreshWinSizeMax = 150   # ~ on the order of a tag cell/tag size
+        p.adaptiveThreshWinSizeStep = 65
+        p.minMarkerPerimeterRate = 0.0046    # 2 cm tag perimeter ≈ 584 px, well above 0.01*4208 ≈ 42 px
+        p.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_APRILTAG
+        p.cornerRefinementWinSize = 5
+        p.perspectiveRemovePixelPerCell = 8   # default 4; more samples per cell, slower
 
 
         # Store april tag corner pixel coordinates
@@ -81,12 +99,12 @@ class ProcessImage(Node):
             qos_profile_sensor_data
         )
 
-        self.head_camera_sub = self.create_subscription(
+        '''self.head_camera_sub = self.create_subscription(
             Image,
             '/head_camera/depth_image',
             self.handle_depth_image,
             qos_profile_sensor_data
-        )
+        )'''
 
         # Publishers
         self.april_tag_pose_pub = self.create_publisher(
@@ -124,9 +142,11 @@ class ProcessImage(Node):
             parameters=self.detector_params
         )
         cv2.imwrite('/tmp/frame.png', gray_image)
-        print(gray_image.shape, gray_image.min(), gray_image.max(), 'rejected:', len(rejected))
+        #print(gray_image.shape, gray_image.min(), gray_image.max(), 'rejected:', len(rejected))
 
         print("corners: ", self.corners)
+
+        print("width: ", image.shape[1], "height: ", image.shape[0])
 
         # Return if no april tags found
         if ids is None:
@@ -139,7 +159,7 @@ class ProcessImage(Node):
         rvecs, tvecs, _objPoints = cv2.aruco.estimatePoseSingleMarkers(
             self.corners,
             self.tag_size,
-            self.camera_matrix,
+            self.rgb_camera_matrix,
             self.dist_coeffs
         )
 
@@ -163,19 +183,12 @@ class ProcessImage(Node):
             camera_pose.pose.orientation.z = 0.0
             camera_pose.pose.orientation.w = 1.0
 
-            self.get_logger().info(
-                f'Tag {tag_id} in camera frame: '
-                f'x={camera_pose.pose.position.x:.3f}, '
-                f'y={camera_pose.pose.position.y:.3f}, '
-                f'z={camera_pose.pose.position.z:.3f}'
-            )
-
             # Transform AprilTag pose from camera frame to chest frame
             chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=0.1))
             self.april_tag_pose_pub.publish(chest_pose)
 
             self.get_logger().info(
-                f'Tag {tag_id} in world frame: '
+                f'Tag {tag_id} in chest frame: '
                 f'x={chest_pose.pose.position.x:.3f}, '
                 f'y={chest_pose.pose.position.y:.3f}, '
                 f'z={chest_pose.pose.position.z:.3f}'
@@ -184,6 +197,10 @@ class ProcessImage(Node):
             self.publish_marker(chest_pose)
 
     def handle_depth_image(self, msg):
+        return
+        if self.corners is None:
+            return
+
         depth_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
         depth_cumulative = 0.0
         # Loop through each corner pixel and print the depth of the pixel

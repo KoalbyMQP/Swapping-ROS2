@@ -834,8 +834,8 @@ Changes made from the original Humanoid_URDF_9-10:
         <horizontal_fov>1.047</horizontal_fov>
 
         <image>
-          <width>1052</width>
-          <height>780</height>
+          <width>4208</width>
+          <height>3120</height>
           <format>R8G8B8</format>
         </image>
 
