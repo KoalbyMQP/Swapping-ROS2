@@ -12,6 +12,8 @@ from rclpy.duration import Duration
 from visualization_msgs.msg import Marker
 from sensor_msgs.msg import Image
 from geometry_msgs.msg import PoseStamped
+from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
 
 from cv_bridge import CvBridge
 from tf2_ros import Buffer, TransformListener, TransformException
@@ -24,6 +26,8 @@ class ProcessImage(Node):
         super().__init__('process_image')
 
         self.bridge = CvBridge()
+
+        self.cb_group = ReentrantCallbackGroup()
 
         # (fx, fy, cx, cy) -- we have mutliple here for mutliple camera resolutions, choose the ones that your RGB and depth cameras use
         # Camera resolution: 640x480
@@ -43,6 +47,7 @@ class ProcessImage(Node):
 
         # RGB intrinsic camera matrix
         rgb_intrinsics = intrinsics_4208
+        self.rgb_intrinsics = rgb_intrinsics
         self.rgb_camera_matrix = np.array([
             [rgb_intrinsics[0], 0.0,               rgb_intrinsics[2]],
             [0.0,               rgb_intrinsics[1], rgb_intrinsics[3]],
@@ -50,6 +55,7 @@ class ProcessImage(Node):
 
         # Depth intrinsic camera matrix
         depth_intrinsics = intrinsics_640
+        self.depth_intrinsics = depth_intrinsics
         self.depth_camera_matrix = np.array([
             [depth_intrinsics[0], 0.0,                 depth_intrinsics[2]],
             [0.0,                 depth_intrinsics[1], depth_intrinsics[3]],
@@ -99,15 +105,17 @@ class ProcessImage(Node):
             Image,
             '/head_camera/image',
             self.handle_rgb_image,
-            qos_profile_sensor_data
+            qos_profile_sensor_data,
+            callback_group=self.cb_group
         )
 
-        '''self.head_camera_sub = self.create_subscription(
+        self.head_camera_sub = self.create_subscription(
             Image,
             '/head_camera/depth_image',
             self.handle_depth_image,
-            qos_profile_sensor_data
-        )'''
+            qos_profile_sensor_data,
+            callback_group=self.cb_group
+        )
 
         # Publishers
         self.april_tag_pose_pub = self.create_publisher(
@@ -187,7 +195,7 @@ class ProcessImage(Node):
             camera_pose.pose.orientation.w = 1.0
 
             # Transform AprilTag pose from camera frame to chest frame
-            chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=0.1))
+            chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=1.0))
             self.april_tag_pose_pub.publish(chest_pose)
 
             self.get_logger().info(
@@ -200,25 +208,43 @@ class ProcessImage(Node):
             self.publish_marker(chest_pose)
 
     def handle_depth_image(self, msg):
-        return
-        if self.corners is None:
+        
+        if self.corners is None or len(self.corners) == 0:
             return
 
         depth_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
-        depth_cumulative = 0.0
+        depths = []
         # Loop through each corner pixel and print the depth of the pixel
-        for marker_index, marker_corners in enumerate(self.corners, start=1):
-            for corner_index, (pixel_x, pixel_y) in enumerate(
-                marker_corners.reshape(-1, 2), start=1
-            ):
-                x = int(round(float(pixel_x)))
-                y = int(round(float(pixel_y)))
+        for marker_corners in self.corners:
+            for u_r, v_r in marker_corners.reshape(-1, 2):
+                
+                u_d, v_d = self.rgb_pixel_to_depth_pixel(float(u_r), float(v_r))
+                x = int(round(u_d))
+                y = int(round(v_d))
 
-                depth = depth_img[y, x]
-                depth_cumulative += depth
-        self.depth = depth_cumulative * 0.25
+                pix_depth = depth_img[y, x]
+                # eliminate wild outliers
+                if pix_depth < 5:
+                    depths.append(depth_img[y, x])
+
+        self.depth = np.mean(depths)
         self.get_logger().info(f'Estimated depth of April Tag is {self.depth}')
-        
+
+    # AI generated math to transform a pixel coordinate in one resolution (RGB) to a pixel coordinate in another resolution (Depth)
+    # u and x go in the same direction (right)
+    # v and y go in the same direction (down)
+    # u,v origin is at the center of the image, while x,y oigin is at the top right corner of the image
+    def rgb_pixel_to_depth_pixel(self, u_r, v_r):
+        fx_r, fy_r, cx_r, cy_r = self.rgb_intrinsics
+        fx_d, fy_d, cx_d, cy_d = self.depth_intrinsics
+
+        x_normal = (u_r - cx_r) / fx_r
+        y_normal = (v_r - cy_r) / fy_r
+
+        u_d = x_normal * fx_d + cx_d
+        v_d = y_normal * fy_d + cy_d
+
+        return u_d, v_d
 
     def publish_marker(self, tag_pose):
 
@@ -246,13 +272,18 @@ def main(args=None):
 
     node = ProcessImage()
 
+    executor = MultiThreadedExecutor()
+    executor.add_node(node)
+    
+
     try:
-        rclpy.spin(node)
+        executor.spin()
 
     except KeyboardInterrupt:
         pass
 
     finally:
+        executor.shutdown()
         node.destroy_node()
         rclpy.shutdown()
 

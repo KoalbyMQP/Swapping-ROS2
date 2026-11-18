@@ -21,9 +21,6 @@ def generate_launch_description():
     gz_launch = os.path.join(ros_gz_sim, 'launch', 'gz_sim.launch.py')
     gz_resource_path = os.path.dirname(description_pkg)
 
-    with open(os.path.join(description_pkg, 'models/Humanoid_URDF_9-10_camera/urdf', 'Humanoid_URDF_9-10_camera.urdf')) as f:
-        urdf = f.read()
-
     # Finds the controller YAML file, then finds the robot URDF file, 
     # then replaces the CONTROLLERS_CONFIG_PATH placeholder with the actual controller file path
     # This all allows for the user of the ROS workspace to seamlessly download, build, and run this launch file
@@ -69,7 +66,7 @@ def generate_launch_description():
     robot_state_pub = Node(
         package='robot_state_publisher', 
         executable='robot_state_publisher',
-        parameters=[{'robot_description': urdf, 'use_sim_time': True}], 
+        parameters=[{'robot_description': robot_description, 'use_sim_time': True}], 
         output='screen',
     )
 
@@ -79,7 +76,7 @@ def generate_launch_description():
     spawn = Node(
         package='ros_gz_sim', 
         executable='create',
-        arguments=['-name', 'finley', '-string', urdf, '-x', '0', '-y', '0',
+        arguments=['-name', 'finley', '-string', robot_description, '-x', '0', '-y', '0',
                    '-z', '0'],
         output='screen',
     )
