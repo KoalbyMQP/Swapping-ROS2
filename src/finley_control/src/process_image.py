@@ -27,9 +27,7 @@ class ProcessImage(Node):
 
         self.bridge = CvBridge()
 
-        self.cb_group = MutuallyExclusiveCallbackGroup()
-
-        self.image_count = 0
+        self.cb_group = ReentrantCallbackGroup()
 
         # (fx, fy, cx, cy) -- we have mutliple here for mutliple camera resolutions, choose the ones that your RGB and depth cameras use
         # Camera resolution: 640x480
@@ -44,11 +42,14 @@ class ProcessImage(Node):
         # Camera resolution: 2560x1290
         intrinsics_2560 = np.array([1108.765, 1108.765, 640.0, 480.0])
 
+        # Camera resolution: 3840x2160
+        intrinsics_3840 = np.array([3326.296, 3326.296, 1920.0, 1080.0])
+
         # Camera resolution: 4208x3120
         intrinsics_4208 = np.array([3645.066, 3645.066, 2104.0, 1560.0])
 
         # RGB intrinsic camera matrix
-        rgb_intrinsics = intrinsics_4208
+        rgb_intrinsics = intrinsics_3840
         self.rgb_intrinsics = rgb_intrinsics
         self.rgb_camera_matrix = np.array([
             [rgb_intrinsics[0], 0.0,               rgb_intrinsics[2]],
@@ -87,8 +88,9 @@ class ProcessImage(Node):
         p.perspectiveRemovePixelPerCell = 8   # default 4; more samples per cell, slower
 
 
-        # Store april tag corner pixel coordinates
+        # Store april tag corners pixel coordinates and ids
         self.corners = []
+        self.ids = []
 
         # store april tag depth
         self.depth = 0.0
@@ -111,13 +113,13 @@ class ProcessImage(Node):
             callback_group=self.cb_group
         )
 
-        '''self.depth_image_sub = self.create_subscription(
+        self.depth_image_sub = self.create_subscription(
             Image,
             '/head_camera/depth_image',
             self.handle_depth_image,
             qos_profile_sensor_data,
             callback_group=self.cb_group
-        )'''
+        )
 
         # Publishers
         self.april_tag_pose_pub = self.create_publisher(
@@ -136,8 +138,6 @@ class ProcessImage(Node):
 
 
     def handle_rgb_image(self, msg):
-        self.get_logger().info(f'got image {self.image_count}')
-        self.image_count += 1
         """Mostly AI generated function to take in the image, detect April Tags, 
         and find the pose of the tag in reference to the chest frame"""
         # Convert ROS image to OpenCV image
@@ -150,17 +150,17 @@ class ProcessImage(Node):
         # corners = pixel coords of the 4 corners of each tag
         # ids = AprilTag IDs
         # rejected = region in image that OpenCV thinks could be an April Tag but is not recognized as a valid marker
-        self.corners, ids, rejected = cv2.aruco.detectMarkers(
+        self.corners, self.ids, rejected = cv2.aruco.detectMarkers(
             gray_image,
             self.dictionary,
             parameters=self.detector_params
         )
 
-        self.get_logger().info(f'processed image {self.image_count}')
-        print("corners: ", self.corners)
+        #self.get_logger().info(f'corners: {self.corners}')
 
         # Return if no april tags found
-        if ids is None:
+        if len(self.ids) == 0:
+            self.get_logger().info('No tag found...')
             return
 
         # Find poses of detected tags
@@ -175,7 +175,7 @@ class ProcessImage(Node):
         )
 
         # Find our specific tag
-        for i, tag_id in enumerate(ids.flatten()):
+        for i, tag_id in enumerate(self.ids.flatten()):
 
             # Position relative to camera optical frame
             x, y, z = tvecs[i][0]
@@ -212,8 +212,6 @@ class ProcessImage(Node):
             self.publish_marker(chest_pose)
 
     def handle_depth_image(self, msg):
-        if self.corners is None or len(self.corners) == 0:
-            return
 
         depth_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
         depths = []
