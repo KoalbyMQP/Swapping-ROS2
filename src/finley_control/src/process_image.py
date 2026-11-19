@@ -12,7 +12,7 @@ from rclpy.duration import Duration
 from visualization_msgs.msg import Marker
 from sensor_msgs.msg import Image
 from geometry_msgs.msg import PoseStamped
-from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.callback_groups import ReentrantCallbackGroup, MutuallyExclusiveCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 
 from cv_bridge import CvBridge
@@ -27,7 +27,9 @@ class ProcessImage(Node):
 
         self.bridge = CvBridge()
 
-        self.cb_group = ReentrantCallbackGroup()
+        self.cb_group = MutuallyExclusiveCallbackGroup()
+
+        self.image_count = 0
 
         # (fx, fy, cx, cy) -- we have mutliple here for mutliple camera resolutions, choose the ones that your RGB and depth cameras use
         # Camera resolution: 640x480
@@ -101,7 +103,7 @@ class ProcessImage(Node):
         )
 
         # Subscribers
-        self.head_camera_sub = self.create_subscription(
+        self.rgb_image_sub = self.create_subscription(
             Image,
             '/head_camera/image',
             self.handle_rgb_image,
@@ -109,13 +111,13 @@ class ProcessImage(Node):
             callback_group=self.cb_group
         )
 
-        self.head_camera_sub = self.create_subscription(
+        '''self.depth_image_sub = self.create_subscription(
             Image,
             '/head_camera/depth_image',
             self.handle_depth_image,
             qos_profile_sensor_data,
             callback_group=self.cb_group
-        )
+        )'''
 
         # Publishers
         self.april_tag_pose_pub = self.create_publisher(
@@ -134,9 +136,10 @@ class ProcessImage(Node):
 
 
     def handle_rgb_image(self, msg):
+        self.get_logger().info(f'got image {self.image_count}')
+        self.image_count += 1
         """Mostly AI generated function to take in the image, detect April Tags, 
         and find the pose of the tag in reference to the chest frame"""
-        
         # Convert ROS image to OpenCV image
         image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='rgb8')
 
@@ -152,12 +155,9 @@ class ProcessImage(Node):
             self.dictionary,
             parameters=self.detector_params
         )
-        cv2.imwrite('/tmp/frame.png', gray_image)
-        #print(gray_image.shape, gray_image.min(), gray_image.max(), 'rejected:', len(rejected))
 
+        self.get_logger().info(f'processed image {self.image_count}')
         print("corners: ", self.corners)
-
-        print("width: ", image.shape[1], "height: ", image.shape[0])
 
         # Return if no april tags found
         if ids is None:
@@ -195,11 +195,15 @@ class ProcessImage(Node):
             camera_pose.pose.orientation.w = 1.0
 
             # Transform AprilTag pose from camera frame to chest frame
-            chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=1.0))
+            try:
+                chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=0.1))
+            except TransformException as exc:
+                self.get_logger().warning(f'Could not transform tag pose: {exc}')
+                continue
+
             self.april_tag_pose_pub.publish(chest_pose)
 
-            self.get_logger().info(
-                f'Tag {tag_id} in chest frame: '
+            self.get_logger().info(f'Tag {tag_id} in chest frame: '
                 f'x={chest_pose.pose.position.x:.3f}, '
                 f'y={chest_pose.pose.position.y:.3f}, '
                 f'z={chest_pose.pose.position.z:.3f}'
@@ -208,7 +212,6 @@ class ProcessImage(Node):
             self.publish_marker(chest_pose)
 
     def handle_depth_image(self, msg):
-        
         if self.corners is None or len(self.corners) == 0:
             return
 
@@ -270,15 +273,13 @@ def main(args=None):
 
     rclpy.init(args=args)
 
-    node = ProcessImage()
+    node = ProcessImage()    
 
     executor = MultiThreadedExecutor()
     executor.add_node(node)
-    
 
     try:
         executor.spin()
-
     except KeyboardInterrupt:
         pass
 

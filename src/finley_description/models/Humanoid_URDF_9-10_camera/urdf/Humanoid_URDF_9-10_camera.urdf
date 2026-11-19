@@ -826,7 +826,7 @@ Changes made from the original Humanoid_URDF_9-10:
     <!-- High-resolution RGB camera -->
     <sensor name="head_rgb_camera" type="camera">
       <always_on>true</always_on>
-      <update_rate>3</update_rate>
+      <update_rate>10</update_rate>
       <topic>head_camera/image</topic>
       <gz_frame_id>camera_link_optical</gz_frame_id>
 
@@ -834,8 +834,8 @@ Changes made from the original Humanoid_URDF_9-10:
         <horizontal_fov>1.047</horizontal_fov>
 
         <image>
-          <width>4208</width>
-          <height>3120</height>
+          <width>3840</width>
+          <height>2160</height>
           <format>R8G8B8</format>
         </image>
 
@@ -849,7 +849,7 @@ Changes made from the original Humanoid_URDF_9-10:
     <!-- Lower-resolution depth camera -->
     <sensor name="head_depth_camera" type="depth_camera">
       <always_on>true</always_on>
-      <update_rate>3</update_rate>
+      <update_rate>10</update_rate>
       <topic>head_camera/depth_image</topic>
       <gz_frame_id>camera_link_optical</gz_frame_id>
 
