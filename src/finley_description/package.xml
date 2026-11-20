@@ -2,8 +2,8 @@
 <package format="3">
   <name>finley_description</name>
   <version>0.0.1</version>
-  <description>Gazebo Harmonic simulation of the Finley humanoid with a head RGBD camera</description>
-  <maintainer email="you@example.com">you</maintainer>
+  <description>Package contains robot models (URDFS) and their associated Meshes and AprilTag PNGs for other packages to use</description>
+  <maintainer email="tmgalica@wpi.edu">you</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

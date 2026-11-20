@@ -21,8 +21,31 @@ def generate_launch_description():
     gz_launch = os.path.join(ros_gz_sim, 'launch', 'gz_sim.launch.py')
     gz_resource_path = os.path.dirname(description_pkg)
 
-    with open(os.path.join(description_pkg, 'models/Humanoid_URDF_9-10_camera/urdf', 'Humanoid_URDF_9-10_camera.urdf')) as f:
-        urdf = f.read()
+    # Finds the controller YAML file, then finds the robot URDF file, 
+    # then replaces the CONTROLLERS_CONFIG_PATH placeholder with the actual controller file path
+    # This all allows for the user of the ROS workspace to seamlessly download, build, and run this launch file
+    controllers_path = os.path.join(
+        get_package_share_directory('finley_control'),
+        'config',
+        'controllers.yaml'
+    )
+    urdf_path = os.path.join(
+        get_package_share_directory('finley_description'),
+        'models', 'Humanoid_URDF_9-10_camera', 'urdf', 'Humanoid_URDF_9-10_camera.urdf'
+    )
+    with open(urdf_path, 'r') as file:
+        robot_description = file.read()
+    robot_description = robot_description.replace(
+        'CONTROLLERS_CONFIG_PATH',
+        controllers_path
+    )
+
+    # Ensures world SDF file can find AprilTag paths 
+    os.environ['GZ_SIM_RESOURCE_PATH'] = (
+        os.environ.get('GZ_SIM_RESOURCE_PATH', '') 
+        + os.pathsep 
+        + 'finley_description'
+    )
 
     # This starts the gazebo GUI by calling a launch file in the installed ros_gz_sim package
     gz_gui = IncludeLaunchDescription(
@@ -43,7 +66,7 @@ def generate_launch_description():
     robot_state_pub = Node(
         package='robot_state_publisher', 
         executable='robot_state_publisher',
-        parameters=[{'robot_description': urdf, 'use_sim_time': True}], 
+        parameters=[{'robot_description': robot_description, 'use_sim_time': True}], 
         output='screen',
     )
 
@@ -53,8 +76,8 @@ def generate_launch_description():
     spawn = Node(
         package='ros_gz_sim', 
         executable='create',
-        arguments=['-name', 'finley', '-string', urdf, '-x', '0', '-y', '0',
-                   '-z', LaunchConfiguration('base_height')],
+        arguments=['-name', 'finley', '-string', robot_description, '-x', '0', '-y', '0',
+                   '-z', '0'],
         output='screen',
     )
 
@@ -87,7 +110,6 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true'),
-        DeclareLaunchArgument('base_height', default_value='0.78', description='Chest height above ground in m'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', sim_pkg),
         set_gz_resource_path, gz_gui, robot_state_pub, spawn, bridge, tf_camera, tf_optical,
     ])

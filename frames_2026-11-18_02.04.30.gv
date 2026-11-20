@@ -1,0 +1,36 @@
+digraph G {
+"head" -> "camera_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"neck" -> "head"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"camera_link" -> "camera_link_optical"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"abdominals" -> "pelvis"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"waist" -> "abdominals"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"shin_left" -> "foot_left"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"thigh_left" -> "shin_left"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"shin_right" -> "foot_right"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"thigh_right" -> "shin_right"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"world" -> "chest"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"chest" -> "waist"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"pelvis" -> "hip_left"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"pelvis" -> "hip_right"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"hip_left" -> "hipconnector_left"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"hip_right" -> "hipconnector_right"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"hipconnector_left" -> "thigh_left"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"hipconnector_right" -> "thigh_right"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"shoulder_left" -> "bicep_left"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"chest" -> "shoulder_left"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"shoulder_right" -> "bicep_right"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"chest" -> "shoulder_right"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"bicep_left" -> "forearm_left"[label=" Broadcaster: default_authority\nAverage rate: 20.404\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"bicep_right" -> "forearm_right"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"hand_left" -> "gripper_left"[label=" Broadcaster: default_authority\nAverage rate: 20.404\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"wrist_left" -> "hand_left"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"hand_right" -> "gripper_right"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"wrist_right" -> "hand_right"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"forearm_left" -> "wrist_left"[label=" Broadcaster: default_authority\nAverage rate: 20.404\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"forearm_right" -> "wrist_right"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+"chest" -> "neck"[label=" Broadcaster: default_authority\nAverage rate: 20.202\nBuffer length: 4.95\nMost recent transform: 39.85\nOldest transform: 34.9\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1794985470.920976"[ shape=plaintext ] ;
+}->"world";
+}

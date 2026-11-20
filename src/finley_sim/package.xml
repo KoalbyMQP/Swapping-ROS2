@@ -3,7 +3,7 @@
   <name>finley_sim</name>
   <version>0.0.1</version>
   <description>Gazebo Harmonic simulation of the Finley humanoid with a head RGBD camera</description>
-  <maintainer email="you@example.com">you</maintainer>
+  <maintainer email="tmgalica@pwi.edu">you</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

@@ -16,6 +16,10 @@ def generate_launch_description():
 
     finley_sim = os.path.join(get_package_share_directory('finley_sim'), 'launch')
     use_sim_time = LaunchConfiguration('use_sim_time', default='true')
+    rviz_config_dir = os.path.join(
+        get_package_share_directory('finley_control'),
+        'rviz',
+        'humanoid.rviz')
 
     # Launch simulation using finley_sim launch file
     finley_sim_launch = IncludeLaunchDescription(
@@ -46,10 +50,17 @@ def generate_launch_description():
         output='screen',
     )
 
+    rviz2 =  Node(
+        package='rviz2',
+        executable='rviz2',
+        name='rviz2',
+        arguments=['-d', rviz_config_dir,'--ros-args', '--log-level', 'error'],
+        output='screen')
+
     # This will ensure that the init node will not be ran unti lthe controllers start
     start_initialization = RegisterEventHandler(OnProcessExit(
         target_action=joint_trajectory_controller,
         on_exit=[configure_finley_joints]
     ))
 
-    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster, start_initialization])
+    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster, rviz2, start_initialization])
