@@ -14,6 +14,7 @@ from sensor_msgs.msg import Image
 from geometry_msgs.msg import PoseStamped
 from rclpy.callback_groups import ReentrantCallbackGroup, MutuallyExclusiveCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
+from message_filters import Subscriber, ApproximateTimeSynchronizer
 
 from cv_bridge import CvBridge
 from tf2_ros import Buffer, TransformListener, TransformException
@@ -27,7 +28,7 @@ class ProcessImage(Node):
 
         self.bridge = CvBridge()
 
-        self.cb_group = ReentrantCallbackGroup()
+        self.synced_images = 0
 
         # (fx, fy, cx, cy) -- we have mutliple here for mutliple camera resolutions, choose the ones that your RGB and depth cameras use
         # Camera resolution: 640x480
@@ -89,8 +90,7 @@ class ProcessImage(Node):
 
 
         # Store april tag corners pixel coordinates and ids
-        self.corners = []
-        self.ids = []
+        self.ids: np.ndarray | None = None
 
         # store april tag depth
         self.depth = 0.0
@@ -105,21 +105,26 @@ class ProcessImage(Node):
         )
 
         # Subscribers
-        self.rgb_image_sub = self.create_subscription(
+        self.rgb_image_sub = Subscriber(
+            self,
             Image,
             '/head_camera/image',
-            self.handle_rgb_image,
             qos_profile_sensor_data,
-            callback_group=self.cb_group
         )
 
-        self.depth_image_sub = self.create_subscription(
+        self.depth_image_sub = Subscriber(
+            self,
             Image,
             '/head_camera/depth_image',
-            self.handle_depth_image,
             qos_profile_sensor_data,
-            callback_group=self.cb_group
         )
+
+        # Synchronizer to sync depth and rgb images based on timestamps
+        # (sub1, sub2, max que size, max time difference)
+        self.image_sync = ApproximateTimeSynchronizer(
+            [self.rgb_image_sub, self.depth_image_sub], queue_size=3, slop=0.001
+        )
+        self.image_sync.registerCallback(self.handle_images)
 
         # Publishers
         self.april_tag_pose_pub = self.create_publisher(
@@ -137,29 +142,26 @@ class ProcessImage(Node):
         self.get_logger().info('Detecting April Tags')
 
 
-    def handle_rgb_image(self, msg):
-        """Mostly AI generated function to take in the image, detect April Tags, 
-        and find the pose of the tag in reference to the chest frame"""
+    def handle_images(self, msg_rgb, msg_d): 
+
         # Convert ROS image to OpenCV image
-        image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='rgb8')
+        rgb_image = self.bridge.imgmsg_to_cv2(msg_rgb, desired_encoding='rgb8')
 
         # Create grayscale image from RGB
-        gray_image = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+        gray_image = cv2.cvtColor(rgb_image, cv2.COLOR_RGB2GRAY)
 
         # Detect all AprilTags (corners and ids) using grayscale image
         # corners = pixel coords of the 4 corners of each tag
         # ids = AprilTag IDs
         # rejected = region in image that OpenCV thinks could be an April Tag but is not recognized as a valid marker
-        self.corners, self.ids, rejected = cv2.aruco.detectMarkers(
+        corners, self.ids, rejected = cv2.aruco.detectMarkers(
             gray_image,
             self.dictionary,
             parameters=self.detector_params
         )
 
-        #self.get_logger().info(f'corners: {self.corners}')
-
         # Return if no april tags found
-        if len(self.ids) == 0:
+        if self.ids is None:
             self.get_logger().info('No tag found...')
             return
 
@@ -168,68 +170,47 @@ class ProcessImage(Node):
         # tvecs = translation vectors of each tag relative to the camera
         # _objPoints = 3D coordinates of the tag corners in the tag's local coordinate system
         rvecs, tvecs, _objPoints = cv2.aruco.estimatePoseSingleMarkers(
-            self.corners,
+            corners,
             self.tag_size,
             self.rgb_camera_matrix,
             self.dist_coeffs
         )
 
-        # Find our specific tag
-        for i, tag_id in enumerate(self.ids.flatten()):
-
-            # Position relative to camera optical frame
-            x, y, z = tvecs[i][0]
-
-            # Orientation relative to camera optical frame
-            camera_pose = PoseStamped()
-            camera_pose.header = msg.header
-
-            camera_pose.pose.position.x = float(x)
-            camera_pose.pose.position.y = float(y)
-            camera_pose.pose.position.z = float(z)
-
-            # Set orientation to 1 for now -- only care about position
-            camera_pose.pose.orientation.x = 0.0
-            camera_pose.pose.orientation.y = 0.0
-            camera_pose.pose.orientation.z = 0.0
-            camera_pose.pose.orientation.w = 1.0
-
-            # Transform AprilTag pose from camera frame to chest frame
-            try:
-                chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=0.1))
-            except TransformException as exc:
-                self.get_logger().warning(f'Could not transform tag pose: {exc}')
-                continue
-
-            self.april_tag_pose_pub.publish(chest_pose)
-
-            self.get_logger().info(f'Tag {tag_id} in chest frame: '
-                f'x={chest_pose.pose.position.x:.3f}, '
-                f'y={chest_pose.pose.position.y:.3f}, '
-                f'z={chest_pose.pose.position.z:.3f}'
-            )
-
-            self.publish_marker(chest_pose)
-
-    def handle_depth_image(self, msg):
-
-        depth_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
         depths = []
-        # Loop through each corner pixel and print the depth of the pixel
-        for marker_corners in self.corners:
-            for u_r, v_r in marker_corners.reshape(-1, 2):
-                
-                u_d, v_d = self.rgb_pixel_to_depth_pixel(float(u_r), float(v_r))
-                x = int(round(u_d))
-                y = int(round(v_d))
+        depth_img = self.bridge.imgmsg_to_cv2(msg_d, desired_encoding='passthrough')
 
-                pix_depth = depth_img[y, x]
-                # eliminate wild outliers
-                if pix_depth < 5:
-                    depths.append(depth_img[y, x])
+        # Loop thru all sets of corners in corners
+        # corners stores as a set of corners for each detected tag -- we are only detecting one for now
+        # but will need to readjust when reading multiple
+        self.depth = self.tag_depth(corners[0], depth_img)
+        self.publish_tag_pose(msg_rgb.header, corners[0], self.depth)
+        self.get_logger().info(f'Estimated depth of April Tag is {self.depth:.4f}')
 
-        self.depth = np.mean(depths)
-        self.get_logger().info(f'Estimated depth of April Tag is {self.depth}')
+    # AI generated function to find the depth of an april tag
+    # This works by taking the AprilTag corner RGB pixel coordinates, shrinking the area made by these 
+    # corners to 90% of the original size (eliminate noisy values on the edge) and then returning the 
+    # median value of all the depths at each depth pixel coordinates within that area
+    def tag_depth(self, corners, depth_img, scale=0.9):
+        """Median depth over the inner `scale` fraction of one detected tag."""
+        c = corners.reshape(-1, 2)
+
+        # shrink the quad toward its center (scale applies to side lengths)
+        center = c.mean(axis=0)
+        c = center + scale * (c - center)
+
+        # map the 4 RGB corners into depth-image pixel coordinates
+        pts = np.array([self.rgb_pixel_to_depth_pixel(float(u), float(v)) for u, v in c])
+
+        # fill the quad in a depth-sized mask (fillConvexPoly clips to the image)
+        h, w = depth_img.shape[:2]
+        mask = np.zeros((h, w), dtype=np.uint8)
+        cv2.fillConvexPoly(mask, np.round(pts).astype(np.int32), 1)
+
+        vals = depth_img[mask.astype(bool)]
+        vals = vals[np.isfinite(vals) & (vals > 0.0) & (vals < 5.0)]  # drop nan/inf/greater than 5m away
+        if vals.size == 0:
+            return None
+        return float(np.median(vals))
 
     # AI generated math to transform a pixel coordinate in one resolution (RGB) to a pixel coordinate in another resolution (Depth)
     # u and x go in the same direction (right)
@@ -246,6 +227,50 @@ class ProcessImage(Node):
         v_d = y_normal * fy_d + cy_d
 
         return u_d, v_d
+
+    def publish_tag_pose(self, header, corners, tag_depth):
+        x_im, y_im = self.find_tag_center(corners)
+        X, Y, Z = self.img_to_cam(x_im, y_im, tag_depth)
+
+        camera_pose = PoseStamped()
+
+        camera_pose.header = header
+        camera_pose.pose.position.x = X
+        camera_pose.pose.position.y = Y
+        camera_pose.pose.position.z = Z
+        # Set orientation to 1 for now -- only care about position
+        camera_pose.pose.orientation.x = 0.0
+        camera_pose.pose.orientation.y = 0.0
+        camera_pose.pose.orientation.z = 0.0
+        camera_pose.pose.orientation.w = 1.0
+
+        try:
+            chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=0.1))
+            self.april_tag_pose_pub.publish(chest_pose)
+
+        except TransformException as exc:
+            self.get_logger().warning(f'Could not transform tag pose: {exc}')
+
+        return
+
+    # average out the x and y image coordinates of the corners to estimate 
+    # the center of the tag
+    def find_tag_center(self, corners):
+        c = np.asarray(corners).reshape(-1, 2)
+        x_im = float(c[:, 0].mean())
+        y_im = float(c[:, 1].mean())
+
+        return x_im, y_im
+
+    def img_to_cam(self, x_im, y_im, tag_depth):
+
+        fx, fy, cx, cy = self.rgb_intrinsics
+        Z = tag_depth
+
+        X = (x_im - cx) * Z / fx
+        Y = (y_im - cy) * Z / fy
+
+        return X, Y, Z
 
     def publish_marker(self, tag_pose):
 
