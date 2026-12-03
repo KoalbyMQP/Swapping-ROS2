@@ -832,6 +832,7 @@ Changes made from the original Humanoid_URDF_9-10:
 
       <camera>
         <horizontal_fov>1.047</horizontal_fov>
+        <camera_info_topic>head_camera/rgb/camera_info</camera_info_topic>
 
         <image>
           <width>3840</width>

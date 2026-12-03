@@ -9,6 +9,7 @@ install(DIRECTORY launch config rviz
 install(PROGRAMS
   src/spawn_finley_joints.py
   src/process_image.py
+  src/process_image_modified.py
   DESTINATION lib/finley_control
   )
 

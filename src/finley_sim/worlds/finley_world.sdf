@@ -36,7 +36,7 @@
               <geometry>
                   <plane>
                       <normal>0 0 1</normal>
-                      <size>0.02 0.02</size>
+                      <size>0.025 0.025</size>
                   </plane>
               </geometry>
 
@@ -60,7 +60,7 @@
               <geometry>
                   <plane>
                       <normal>0 0 1</normal>
-                      <size>0.02 0.02</size>
+                      <size>0.025 0.025</size>
                   </plane>
               </geometry>
 
