@@ -9,6 +9,7 @@ import numpy as np
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.duration import Duration
+from scipy.spatial.transform import Rotation
 from visualization_msgs.msg import Marker
 from sensor_msgs.msg import Image
 from geometry_msgs.msg import PoseStamped
@@ -183,14 +184,31 @@ class ProcessImage(Node):
         # corners stores as a set of corners for each detected tag -- we are only detecting one for now
         # but will need to readjust when reading multiple
         self.depth = self.tag_depth(corners[0], depth_img)
-        self.publish_tag_pose(msg_rgb.header, corners[0], self.depth)
+
+        # Create pose in camera frame
+        cam_pose = PoseStamped()
+        cam_pose.header = msg_rgb.header
+        # Find the image coordinates of the center of the tag and then convert to camera coordinates using depth
+        x_im, y_im = self.find_tag_center(corners[0])
+        cam_pose.pose.position.x, cam_pose.pose.position.y, cam_pose.pose.position.z = self.img_to_cam(x_im, y_im, self.depth)
+        # Convert OpenCV rotation vector to ROS quaternion
+        qx, qy, qz, qw = self.rvec_to_quaternion(self.tag_rvec(corners[0], depth_img))        
+        cam_pose.pose.orientation.x = qx
+        cam_pose.pose.orientation.y = qy
+        cam_pose.pose.orientation.z = qz
+        cam_pose.pose.orientation.w = qw
+
+        self.publish_tag_chest_pose(cam_pose)
+
+
+
         self.get_logger().info(f'Estimated depth of April Tag is {self.depth:.4f}')
 
     # AI generated function to find the depth of an april tag
     # This works by taking the AprilTag corner RGB pixel coordinates, shrinking the area made by these 
     # corners to 90% of the original size (eliminate noisy values on the edge) and then returning the 
     # median value of all the depths at each depth pixel coordinates within that area
-    def tag_depth(self, corners, depth_img, scale=0.9):
+    def tag_depth(self, corners, depth_img, scale=0.75):
         """Median depth over the inner `scale` fraction of one detected tag."""
         c = corners.reshape(-1, 2)
 
@@ -212,6 +230,16 @@ class ProcessImage(Node):
             return None
         return float(np.median(vals))
 
+    # Use scipy.spatial.transform library to convert an OpenCV Rodrigues rotation vector to a ROS quaternion
+    def rvec_to_quaternion(self, rvec):
+        tag_rotation = Rotation.from_rotvec(np.asarray(rvec, dtype=np.float64).reshape(3))
+        # Make the quaternion normal to the AprilTag plane, then rotate it 180 degrees to flip its facing direction
+        tag_normal = tag_rotation * Rotation.from_euler('y', -90, degrees=True)
+        tag_normal_flipped = tag_normal * Rotation.from_euler('z', 180, degrees=True)
+
+        quarternion = tag_normal_flipped.as_quat()
+        return quarternion[0], quarternion[1], quarternion[2], quarternion[3]
+
     # AI generated math to transform a pixel coordinate in one resolution (RGB) to a pixel coordinate in another resolution (Depth)
     # u and x go in the same direction (right)
     # v and y go in the same direction (down)
@@ -228,21 +256,54 @@ class ProcessImage(Node):
 
         return u_d, v_d
 
-    def publish_tag_pose(self, header, corners, tag_depth):
-        x_im, y_im = self.find_tag_center(corners)
-        X, Y, Z = self.img_to_cam(x_im, y_im, tag_depth)
+    def depth_plane_normal(self, corners, depth_img, scale=0.75):
+        """Unit normal (camera frame) of a plane fit to the depth pixels inside the tag."""
+        c = corners.reshape(-1, 2)
+        center = c.mean(axis=0)
+        c = center + scale * (c - center)
+        pts = np.array([self.rgb_pixel_to_depth_pixel(float(u), float(v)) for u, v in c])
 
-        camera_pose = PoseStamped()
+        h, w = depth_img.shape[:2]
+        mask = np.zeros((h, w), dtype=np.uint8)
+        cv2.fillConvexPoly(mask, np.round(pts).astype(np.int32), 1)
 
-        camera_pose.header = header
-        camera_pose.pose.position.x = X
-        camera_pose.pose.position.y = Y
-        camera_pose.pose.position.z = Z
-        # Set orientation to 1 for now -- only care about position
-        camera_pose.pose.orientation.x = 0.0
-        camera_pose.pose.orientation.y = 0.0
-        camera_pose.pose.orientation.z = 0.0
-        camera_pose.pose.orientation.w = 1.0
+        vs, us = np.nonzero(mask)
+        z = depth_img[vs, us].astype(np.float64)
+        ok = np.isfinite(z) & (z > 0.0) & (z < 5.0)
+        us, vs, z = us[ok], vs[ok], z[ok]
+        if z.size < 10:
+            return None
+
+        fx, fy, cx, cy = self.depth_intrinsics
+        P = np.stack([(us - cx) * z / fx, (vs - cy) * z / fy, z], axis=1)
+        P -= P.mean(axis=0)
+        _, _, vt = np.linalg.svd(P, full_matrices=False)
+        return vt[2]  # direction of least variance = plane normal
+
+
+    def tag_rvec(self, corners, depth_img):
+        """Tag rotation vector, choosing between the two IPPE solutions using depth."""
+        s = self.tag_size
+        obj = np.array([[-s/2,  s/2, 0],
+                        [ s/2,  s/2, 0],
+                        [ s/2, -s/2, 0],
+                        [-s/2, -s/2, 0]], dtype=np.float32)
+        img = corners.reshape(4, 2).astype(np.float32)
+        n, rvecs, tvecs, errs = cv2.solvePnPGeneric(
+            obj, img, self.rgb_camera_matrix, self.dist_coeffs,
+            flags=cv2.SOLVEPNP_IPPE_SQUARE)
+
+        plane_n = self.depth_plane_normal(corners, depth_img)
+        if plane_n is None:
+            return rvecs[0].reshape(3)  # IPPE sorts by reprojection error
+
+        # Tag Z axis is its normal; compare with abs() since the plane normal's sign is arbitrary
+        dots = [abs(float(np.dot(cv2.Rodrigues(r)[0][:, 2], plane_n))) for r in rvecs]
+        return rvecs[int(np.argmax(dots))].reshape(3)
+
+    def publish_tag_chest_pose(self, camera_pose):
+        chest_pose = PoseStamped()
+        chest_pose.header = camera_pose.header
 
         try:
             chest_pose = self.tf_buffer.transform(camera_pose, 'chest', timeout=Duration(seconds=0.1))
@@ -262,6 +323,7 @@ class ProcessImage(Node):
 
         return x_im, y_im
 
+    # Convert image pixel coordinates to 3D camera coordinates using RGB camera intrisic parameters and calculated depth value
     def img_to_cam(self, x_im, y_im, tag_depth):
 
         fx, fy, cx, cy = self.rgb_intrinsics
@@ -271,26 +333,6 @@ class ProcessImage(Node):
         Y = (y_im - cy) * Z / fy
 
         return X, Y, Z
-
-    def publish_marker(self, tag_pose):
-
-        marker = Marker()
-        marker.header.frame_id = 'chest'
-        marker.type = Marker.SPHERE
-
-        marker.pose.position = tag_pose.pose.position
-        marker.pose.orientation.w = 1.0
-
-        marker.scale.x = 0.05
-        marker.scale.y = 0.05
-        marker.scale.z = 0.05
-        marker.color.r = 0.0
-        marker.color.g = 1.0
-        marker.color.b = 0.0
-        marker.color.a = 0.8
-
-        self.april_tag_marker_pub.publish(marker)
-
 
 def main(args=None):
 
