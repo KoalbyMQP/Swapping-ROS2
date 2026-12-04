@@ -4,6 +4,7 @@
 to that pose.'''
 
 import os
+import math
 
 from ament_index_python.packages import get_package_share_directory
 import rclpy
@@ -11,10 +12,12 @@ import cv2
 import numpy as np
 from rclpy.node import Node
 from scipy.spatial.transform import Rotation
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, Pose
 from rclpy.callback_groups import ReentrantCallbackGroup, MutuallyExclusiveCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
+from tf_transformations import quaternion_from_euler, quaternion_multiply
 from ikpy.chain import Chain
+from ikpy.utils import geometry
 
 from tf2_ros import Buffer, TransformListener, TransformException
 import tf2_geometry_msgs
@@ -29,8 +32,14 @@ class IKSolver(Node):
     def __init__(self):
         super().__init__('ik_solver')
 
-        self.chain = Chain.from_urdf_file(urdf_path, base="chest", tip="gripper_right")
+        self.goal_pose = Pose()
 
+        self.chain = Chain.from_urdf_file(urdf_path, 
+                                          base="chest", 
+                                          tip="hand_right", 
+                                          active_links_mask=[False, True, True, True, True, True])
+
+        print(self.chain)
 
         self.april_tag_pose_sub = self.create_subscription(
             PoseStamped,
@@ -43,11 +52,50 @@ class IKSolver(Node):
         print(self.chain)
 
     def april_tag_pose_callback(self, msg):
+        self.goal_pose = msg.pose
+        self.solve_ik(self.goal_pose)
 
-        return
 
-    def send_joint_commands(self, joint_angles):
 
+    def solve_ik(self, pose):
+
+        q_orig = [pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w]
+
+        # Create a 90-degree (pi/2) rotation around Z
+        q_rot = quaternion_from_euler(0, 0, -math.pi / 2)
+
+        # Rotate origianl quaternion 90 degrees around Z so that hand approach axis is along the AprilTag normal
+        target_orientation = quaternion_multiply(q_orig, q_rot)
+
+        # Turn target orientation into rotation matrix for IKPY
+        target_orientation = geometry.quaternion_to_rotation_matrix(target_orientation)
+
+        # Calculate joint positions necessary to achieve desired pose using IKPY
+        joint_positions = self.chain.inverse_kinematics(
+            target_position=[pose.position.x, pose.position.y, pose.position.z],
+            target_orientation=target_orientation,
+            orientation_mode="all")
+
+        # Calculate achieved position using IK joint values and FK
+        achieved_frame = self.chain.forward_kinematics(joint_positions)
+        achieved_pos = achieved_frame[:3, 3] # get XYZ values of achieved pose transformation matrix
+
+        # Get XYZ values of goal pose
+        goal_position = [pose.position.x, pose.position.y, pose.position.z]
+
+        # Determine if our IK joint_positions will actually reach the goal
+        # using achieved and goal XYZ values
+        #print("error: ", np.linalg.norm(goal_position - achieved_pos))
+        if np.linalg.norm(goal_position - achieved_pos) > 0.01:
+            self.get_logger().warn("Goal position is out of reach")
+            return
+
+        print("Joint positions: ", joint_positions)
+
+        return joint_positions
+
+    def send_joint_commands(self, joint_positions):
+        
         return
 
 def main(args=None):
