@@ -9,7 +9,12 @@ install(DIRECTORY launch config rviz
 install(PROGRAMS
   src/spawn_finley_joints.py
   src/process_image.py
+  src/ik_solver.py
   DESTINATION lib/finley_control
   )
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "action/SolveIK.action"
+)
 
 ament_package()

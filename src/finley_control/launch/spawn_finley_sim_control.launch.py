@@ -24,7 +24,7 @@ def generate_launch_description():
     # Launch simulation using finley_sim launch file
     finley_sim_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(finley_sim, 'spawn_finley_camera.launch.py')
+            os.path.join(finley_sim, 'spawn_finley_arm_reduced.launch.py')
         ),
         launch_arguments={'use_sim_time': use_sim_time}.items()
     )

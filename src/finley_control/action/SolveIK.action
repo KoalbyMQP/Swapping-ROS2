@@ -1,0 +1,8 @@
+# Request
+geometry_msgs/PoseStamped pose
+---
+# Result
+string[] joint_names
+float64[] joint_angles
+---
+# Feedback
