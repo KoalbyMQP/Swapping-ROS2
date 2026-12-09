@@ -13,4 +13,8 @@ install(PROGRAMS
   DESTINATION lib/finley_control
   )
 
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "action/SolveIK.action"
+)
+
 ament_package()

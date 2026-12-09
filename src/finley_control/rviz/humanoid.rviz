@@ -4,6 +4,8 @@ Panels:
     Name: Displays
     Property Tree Widget:
       Expanded:
+        - /TF1
+        - /TF1/Frames1
         - /RobotModel1/Mass Properties1
         - /RobotModel1/Description Topic1
       Splitter Ratio: 0.6323529481887817
@@ -74,12 +76,8 @@ Visualization Manager:
           Value: false
         forearm_right:
           Value: false
-        gripper_left:
-          Value: false
-        gripper_right:
-          Value: false
         hand_left:
-          Value: false
+          Value: true
         hand_right:
           Value: true
         head:
@@ -134,15 +132,13 @@ Visualization Manager:
                 forearm_left:
                   wrist_left:
                     hand_left:
-                      gripper_left:
-                        {}
+                      {}
             shoulder_right:
               bicep_right:
                 forearm_right:
                   wrist_right:
                     hand_right:
-                      gripper_right:
-                        {}
+                      {}
             waist:
               abdominals:
                 pelvis:
@@ -223,16 +219,6 @@ Visualization Manager:
           Show Trail: false
           Value: true
         forearm_right:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        gripper_left:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        gripper_right:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -419,7 +405,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 2.160254716873169
+      Distance: 2.6491923332214355
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -434,10 +420,10 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.940398633480072
+      Pitch: 0.8753986954689026
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 1.8776863813400269
+      Yaw: 2.1426870822906494
     Saved: ~
 Window Geometry:
   Displays:
@@ -457,5 +443,5 @@ Window Geometry:
   Views:
     collapsed: false
   Width: 1200
-  X: 2538
+  X: 720
   Y: 34

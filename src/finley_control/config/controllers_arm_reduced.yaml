@@ -1,0 +1,33 @@
+# ros2_control manager to publisher joint states and trajectories
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - neckturn
+      - headnod
+      - shoulderspin_left
+      - biceplift_left
+      - elbow_left
+      - wristspin_left
+      - handcurl_left
+      - shoulderspin_right
+      - biceplift_right
+      - elbow_right
+      - wristspin_right
+      - handcurl_right
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+    allow_partial_joints_goal: true

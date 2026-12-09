@@ -18,6 +18,7 @@ from rclpy.executors import MultiThreadedExecutor
 from tf_transformations import quaternion_from_euler, quaternion_multiply
 from ikpy.chain import Chain
 from ikpy.utils import geometry
+from rclpy.action import ActionServer
 
 from tf2_ros import Buffer, TransformListener, TransformException
 import tf2_geometry_msgs
@@ -34,12 +35,16 @@ class IKSolver(Node):
 
         self.goal_pose = Pose()
 
-        self.chain = Chain.from_urdf_file(urdf_path, 
+        self.right_side = None
+
+        self.right_chain = Chain.from_urdf_file(urdf_path, 
                                           base="chest", 
                                           tip="hand_right", 
                                           active_links_mask=[False, True, True, True, True, True])
-
-        print(self.chain)
+        self.left_chain = Chain.from_urdf_file(urdf_path, 
+                                          base="chest", 
+                                          tip="hand_left", 
+                                          active_links_mask=[False, True, True, True, True, True])
 
         self.april_tag_pose_sub = self.create_subscription(
             PoseStamped,
@@ -48,14 +53,17 @@ class IKSolver(Node):
             10
         )
 
+        self.ik_server = ActionServer(
+            self,
+            SolveIK,
+            'ik_solver',
+            self.spin_to_localize,
+            callback_group=cb)
 
-        print(self.chain)
 
     def april_tag_pose_callback(self, msg):
         self.goal_pose = msg.pose
         self.solve_ik(self.goal_pose)
-
-
 
     def solve_ik(self, pose):
 
@@ -71,13 +79,13 @@ class IKSolver(Node):
         target_orientation = geometry.quaternion_to_rotation_matrix(target_orientation)
 
         # Calculate joint positions necessary to achieve desired pose using IKPY
-        joint_positions = self.chain.inverse_kinematics(
+        joint_positions = self.right_chain.inverse_kinematics(
             target_position=[pose.position.x, pose.position.y, pose.position.z],
             target_orientation=target_orientation,
             orientation_mode="all")
 
         # Calculate achieved position using IK joint values and FK
-        achieved_frame = self.chain.forward_kinematics(joint_positions)
+        achieved_frame = self.right_chain.forward_kinematics(joint_positions)
         achieved_pos = achieved_frame[:3, 3] # get XYZ values of achieved pose transformation matrix
 
         # Get XYZ values of goal pose
