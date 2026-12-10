@@ -63,4 +63,10 @@ def generate_launch_description():
         on_exit=[configure_finley_joints]
     ))
 
-    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster, rviz2, start_initialization])
+    process_image = Node(
+        package='finley_control',
+        executable='process_image.py',
+        output='screen',
+    )
+
+    return LaunchDescription([finley_sim_launch, joint_trajectory_controller, joint_state_broadcaster, rviz2, start_initialization, process_image])
