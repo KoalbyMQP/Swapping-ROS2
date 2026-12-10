@@ -200,15 +200,13 @@ class ProcessImage(Node):
 
         self.publish_tag_chest_pose(cam_pose)
 
-
-
         self.get_logger().info(f'Estimated depth of April Tag is {self.depth:.4f}')
 
     # AI generated function to find the depth of an april tag
     # This works by taking the AprilTag corner RGB pixel coordinates, shrinking the area made by these 
     # corners to 90% of the original size (eliminate noisy values on the edge) and then returning the 
     # median value of all the depths at each depth pixel coordinates within that area
-    def tag_depth(self, corners, depth_img, scale=0.75):
+    def tag_depth(self, corners, depth_img, scale=0.5):
         """Median depth over the inner `scale` fraction of one detected tag."""
         c = corners.reshape(-1, 2)
 
