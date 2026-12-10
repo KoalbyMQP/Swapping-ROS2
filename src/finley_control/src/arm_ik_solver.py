@@ -37,10 +37,6 @@ class ArmIKSolver(Node):
 
         cb = ReentrantCallbackGroup()
 
-        #self.goal_pose = Pose()
-
-        self.right_side = None
-
         self.right_chain = Chain.from_urdf_file(urdf_path, 
                                           base="chest", 
                                           tip="hand_right", 
@@ -52,24 +48,12 @@ class ArmIKSolver(Node):
 
         print("right_chain: ",self.right_chain)
 
-        '''self.april_tag_pose_sub = self.create_subscription(
-            PoseStamped,
-            '/april_tag/pose',
-            self.april_tag_pose_callback,
-            10,
-            callback_group=cb
-        )'''
-
         self.solve_arm_ik = self.create_service(
             SolveArmIK,
             '/solve_arm_ik',
             self.solve_ik,
             callback_group=cb
         )
-
-    '''def april_tag_pose_callback(self, msg):
-        self.goal_pose = msg.pose
-        self.solve_ik(self.goal_pose)'''
 
     def solve_ik(self, request, response):
         goal_pose = request.pose_stamped.pose
@@ -106,12 +90,21 @@ class ArmIKSolver(Node):
             response.msg = f'Goal position is {error}m out of reach'
             return response
 
-        print("chain: ", [link.name for link in chain.links])
-        print("Joint positions: ", joint_angles)
-        joint_names = [link.name for link in chain.links]
-
-        response.joint_names = joint_names
-        response.joint_angles = joint_angles
+        # Build response if we have found a successful IK solution
+        response.success = True
+        response.msg = 'IK solution found'
+        # Include joint names of only active joints in the chain
+        response.joint_targets.joint_names = [
+            link.name
+            for link, active in zip(chain.links, chain.active_links_mask)
+            if active
+        ]
+        # Include joint targets of only active joints in the chain
+        response.joint_targets.joint_angles = [
+            float(angle)
+            for angle, active in zip(joint_angles, chain.active_links_mask)
+            if active
+        ]
 
         return response
     
@@ -120,10 +113,6 @@ class ArmIKSolver(Node):
         q_rot = quaternion_from_euler(0, 0, -math.pi / 2)
 
         return quaternion_multiply(q_orig, q_rot)
-
-    def send_joint_commands(self, joint_positions):
-        
-        return
 
 def main(args=None):
 
