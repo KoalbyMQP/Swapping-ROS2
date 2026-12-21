@@ -7,12 +7,15 @@ pip install will not work with ROS2 Jazzy!
 
 Instead:
 Create a virtual environment using the following command (make sure it is created in directory above your ROS2 workspace; such as home):
+	
 	python3 -m venv --system-site-packages ~/ikpy-env
 	
 Install IKPY to the virtual env:
+	
 	pip install ikpy
 	
 Activate the virtual environment:
+	
 	source ~/ikpy-env/bin/activate
 	
 	prompt should look something like this after activating: 
