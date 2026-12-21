@@ -17,9 +17,12 @@ Install IKPY to the virtual env:
 Activate the virtual environment:
 	
 	source ~/ikpy-env/bin/activate
+
+prompt should look something like this after activating: 
 	
-	prompt should look something like this after activating: 
-    (ikpy-env) tim-galica@tim-galica-Inspiron-16-7640-2-in-1:~/MQP$ 	
+	(ikpy-env) tim-galica@tim-galica-Inspiron-16-7640-2-in-1:~/MQP$ 	
 	
 Run any IKPY dependent ROS2 nodes from the active virtual environment terminal
-	Ex: (ikpy-env) tim-galica@tim-galica-Inspiron-16-7640-2-in-1:~/MQP$ ros2 run finley_control ik_solver.py
+	Ex: 
+	
+	(ikpy-env) tim-galica@tim-galica-Inspiron-16-7640-2-in-1:~/MQP$ ros2 run finley_control ik_solver.py
